@@ -404,6 +404,7 @@
         <button class="soft" id="resetBtn">↺ ล้างความคืบหน้า</button>
       </div>
       <p style="color:var(--muted);font-size:14px;margin:4px 0 0">💡 นั่งเล่นด้วยกัน ชมความพยายามมากกว่าความถูกต้อง ถ้าเกมฟังผิด บอกเด็กว่า “หูกบไม่ค่อยดี” แล้วกด ✔ ให้ได้เลย</p>
+      <p style="color:var(--muted);font-size:12px;margin:6px 0 0">🔊 เสียงพยัญชนะตัดจากไฟล์เสียง IPA บน Wikimedia Commons (ผู้อัด: Peter Isotalo, Erutuon และผู้ร่วมสร้างคนอื่น) สัญญาอนุญาต <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a> / public domain · ตัดเฉพาะช่วงพยัญชนะ และเติมเสียงลมให้ p t k · <a href="CREDITS.md" target="_blank" rel="noopener">รายละเอียด</a></p>
     </div>
     <div class="row"><button class="primary" id="parentClose">ปิด</button></div>
   </div>
@@ -526,7 +527,6 @@ function changedRange(prev, cur){
   let s=0; while(s<prev.length-p && s<cur.length-p && prev[prev.length-1-s].g===cur[cur.length-1-s].g) s++;
   return [p, cur.length-s];
 }
-const tileTTS = t => (t.pos==="final" ? (FINAL[t.key]?.tts) : null) || ONSET[t.key||t.g]?.tts || ONSET[t.g]?.tts;
 
 /* =========================================================
    MATCHING
@@ -633,10 +633,16 @@ function dbAll(){
 const dbPut=(k,b)=>db&&db.transaction("clips","readwrite").objectStore("clips").put(b,k);
 const dbDel=k=>db&&db.transaction("clips","readwrite").objectStore("clips").delete(k);
 const playURL = url => new Promise(res=>{ const a=new Audio(url); a.onended=res; a.onerror=res; a.play().catch(res); });
+const PH_AUDIO={};
+function phAudio(n){ return PH_AUDIO[n] ||= Object.assign(new Audio(`sounds/ph/${n}.mp3`),{preload:"auto"}); }
+const playAudio = a => new Promise(res=>{ a.currentTime=0; a.onended=res; a.onerror=res; a.play().catch(res); });
 async function playUnit(key, ttsText, rate=.75){
   if(REC[key]){ stopListening(); return playURL(REC[key]); }
+  if(PHON[key]){ stopListening(); if("speechSynthesis" in window) speechSynthesis.cancel();
+    for(const n of PHON[key]) await playAudio(phAudio(n)); return; }
   if(ttsText) return say(ttsText, rate);
 }
+function preloadPhonemes(){ new Set(Object.values(PHON).flat()).forEach(phAudio); }
 
 let actx=null;
 function tones(freqs, dur=.12, type="sine", vol=.18){
@@ -903,7 +909,7 @@ async function sayStretched(withWord){
     const tiles=S.prevTiles, fv=tiles.findIndex(isVowelTile), onsetEnd = fv<0 ? tiles.length : fv;
     const onset=tiles.slice(0,onsetEnd).map(t=>t.g).join("");
     if(onsetEnd>1 && REC[onset]){ lightTiles([...Array(onsetEnd).keys()]); await playURL(REC[onset]); await sleep(150); }
-    else for(let i=0;i<onsetEnd;i++){ lightTiles([i]); await playUnit(tiles[i].key||tiles[i].g, tileTTS(tiles[i])); await sleep(120); if(tok!==S.token) return; }
+    else for(let i=0;i<onsetEnd;i++){ lightTiles([i]); await playUnit(tiles[i].key||tiles[i].g); await sleep(120); if(tok!==S.token) return; }
     if(fv>=0){
       const idxs=tiles.map((_,i)=>i).slice(fv), rime=tiles.slice(fv).map(t=>t.g).join("");
       lightTiles(idxs);
@@ -919,7 +925,7 @@ async function tapTile(k){
   bubble(`<span class="heard">${t.g}</span> ${t.th?`ออกเสียง “${t.th}”`:""}${t.cue?` · ${t.cue}`:""}`, "hint");
   if(t.whole) await say(t.g,.7);
   else if(isVowelTile(t)) await playUnit(t.g, VOWEL_TTS[t.k==="v"?t.g:t.g+"_"+t.k] || null);
-  else await playUnit(t.key||t.g, tileTTS(t));
+  else await playUnit(t.key||t.g);
   setTimeout(()=>lightTiles([]),300);
 }
 
@@ -981,7 +987,7 @@ async function playLetterPrompt(){
   const c=current(); if(S.busy) return; S.busy=true;
   try{
     const vowel = "aeiou".includes(c);
-    await playUnit(c, vowel ? VOWEL_TTS[c] : ONSET[c]?.tts); await sleep(300);
+    await playUnit(c, vowel ? VOWEL_TTS[c] : null); await sleep(300);
     await say(KEYWORD[c][0], .75);
   } finally { S.busy=false; }
 }
@@ -1040,7 +1046,7 @@ function placeTile(t, el){
   if(t.g===need.g){
     const slot=$$("#slots .slot")[S.bankIdx]; slot.textContent=t.g; slot.classList.add("filled");
     el.classList.add("used"); S.bankIdx++;
-    if(!isVowelTile(need)) playUnit(need.key||need.g, tileTTS(need));
+    if(!isVowelTile(need)) playUnit(need.key||need.g);
     if(S.bankIdx===tiles.length){ $("#picture").textContent=PICS[currentWord()]||"✨"; $("#picture").classList.remove("hidden"); correct(`<span class="heard">“${currentWord()}”</span>`); }
   } else {
     el.classList.remove("nope"); void el.offsetWidth; el.classList.add("nope");
@@ -1203,7 +1209,7 @@ function renderRec(){
       const row=document.createElement("div"); row.className="recrow";
       row.innerHTML=`<span class="u">${key}</span><span class="t">${th}</span><span class="has">${REC[key]?"✓ อัดแล้ว":""}</span>`;
       const play=document.createElement("button"); play.textContent="▶";
-      play.onclick=()=> key.startsWith("-") ? playUnit(key, RIME_TTS[key.slice(1)]||key.slice(1), .7) : playUnit(key, ONSET[key]?.tts || VOWEL_TTS[key] || key);
+      play.onclick=()=> key.startsWith("-") ? playUnit(key, RIME_TTS[key.slice(1)]||key.slice(1), .7) : playUnit(key, VOWEL_TTS[key] || (ONSET[key]||PHON[key] ? null : key));
       const rec=document.createElement("button"); rec.className="rec"+(recKey===key?" on":""); rec.textContent=recKey===key?"⏹ หยุด":"⏺ อัด";
       rec.onclick=()=>toggleRecord(key);
       row.append(play, rec);
@@ -1297,7 +1303,7 @@ else {
   navigator.mediaDevices?.enumerateDevices?.().then(ds=>{ if(!ds.some(d=>d.kind==="audioinput")) setNoMic(true); }).catch(()=>{});
 }
 renderHome();
-openDB().then(dbAll);
+openDB().then(dbAll); preloadPhonemes();
 if(!settings.tut) setTimeout(showTut, 400);
 </script>
 </body>

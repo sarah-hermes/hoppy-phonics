@@ -2,39 +2,45 @@
    Hoppy Phonics — phonics data
    Thai hints follow the phonics-teacher review:
      X์ = stop sound (never add อะ) · X~ = sound you can stretch
-   TTS strings were checked against the Mac voice: "sss", "fff", "nnn", "mmm", "ks"
-   are read as letter names, so those use "suh"-style fallbacks. "zzz" and "shh" work.
-   Parents can record any sound in the recorder to replace the computer voice.
+   Consonants play real recorded phonemes (PHON below), never a computer "buh".
+   Parents can record any sound in the recorder to replace them.
    ========================================================= */
 
+/* Real phoneme clips (sounds/ph/*.mp3), cut from IPA recordings on Wikimedia Commons
+   (CC BY-SA 3.0 / public domain; see CREDITS.md). No "buh": consonants are played pure. */
+const PHON = {
+  b:["b"], c:["k"], ck:["k"], k:["k"], d:["d"], f:["f"], g:["g"], h:["h"], j:["j"], l:["l"], m:["m"], n:["n"],
+  p:["p"], q:["k","w"], qu:["k","w"], r:["r"], s:["s"], c_soft:["s"], s_z:["z"], t:["t"], v:["v"], w:["w"], wh:["w"],
+  x:["k","s"], y:["y"], z:["z"], sh:["sh"], ch:["ch"], th:["th"], thv:["thv"], ng:["ng"]
+};
 const ONSET = {
-  b:{th:"เบอะ", tts:"buh"},
-  c:{th:"เคอะ", tts:"kuh"},
-  d:{th:"เดอะ", tts:"duh"},
-  f:{th:"ฟ~", cue:"ฟันบนแตะปากล่าง เป่าลม", tts:"fuh"},
-  g:{th:"เกอะ", cue:"ก แต่ก้องในคอ", tts:"guh"},
-  h:{th:"เฮอะ", cue:"เป่าลมเบาๆ", tts:"huh"},
-  j:{th:"เจอะ", cue:"จ แต่ก้อง", tts:"juh"},
-  k:{th:"เคอะ", tts:"kuh"},
-  l:{th:"ล~", cue:"ปลายลิ้นแตะเหงือกบน (ไม่ใช่ ร)", tts:"luh"},
-  m:{th:"มมม~", cue:"ปิดปาก ฮัมเสียง", tts:"muh"},
-  n:{th:"นนน~", cue:"ลิ้นแตะเหงือก ฮัมเสียงทางจมูก", tts:"nuh"},
-  p:{th:"เพอะ", tts:"puh"},
-  q:{th:"ควอะ", cue:"q มากับ u เสมอ = ค + ว", tts:"kwuh"},
-  qu:{th:"ควอะ", cue:"ค + ว ติดกัน", tts:"kwuh"},
-  r:{th:"เรอ", cue:"ห่อปาก ลิ้นม้วน ไม่แตะ (ไม่ใช่ ล)", tts:"ruh"},
-  s:{th:"ซซซ~", cue:"เสียงงู ลากยาวได้", tts:"suh"},
-  t:{th:"เทอะ", tts:"tuh"},
-  v:{th:"ฟ~ (สั่น)", cue:"ฟันบนแตะปากล่าง ให้ปากสั่น (ไม่ใช่ ว)", tts:"vuh"},
-  w:{th:"วอะ", cue:"ห่อปากกลม ฟันไม่แตะปาก", tts:"wuh"},
+  b:{th:"เบอะ"},
+  c:{th:"เคอะ"},
+  d:{th:"เดอะ"},
+  f:{th:"ฟ~", cue:"ฟันบนแตะปากล่าง เป่าลม"},
+  g:{th:"เกอะ", cue:"ก แต่ก้องในคอ"},
+  h:{th:"เฮอะ", cue:"เป่าลมเบาๆ"},
+  j:{th:"เจอะ", cue:"จ แต่ก้อง"},
+  k:{th:"เคอะ"},
+  l:{th:"ล~", cue:"ปลายลิ้นแตะเหงือกบน (ไม่ใช่ ร)"},
+  m:{th:"มมม~", cue:"ปิดปาก ฮัมเสียง"},
+  n:{th:"นนน~", cue:"ลิ้นแตะเหงือก ฮัมเสียงทางจมูก"},
+  p:{th:"เพอะ"},
+  q:{th:"ควอะ", cue:"q มากับ u เสมอ = ค + ว"},
+  qu:{th:"ควอะ", cue:"ค + ว ติดกัน"},
+  r:{th:"เรอ", cue:"ห่อปาก ลิ้นม้วน ไม่แตะ (ไม่ใช่ ล)"},
+  s:{th:"ซซซ~", cue:"เสียงงู ลากยาวได้"},
+  t:{th:"เทอะ"},
+  v:{th:"ฟ~ (สั่น)", cue:"ฟันบนแตะปากล่าง ให้ปากสั่น (ไม่ใช่ ว)"},
+  w:{th:"วอะ", cue:"ห่อปากกลม ฟันไม่แตะปาก"},
   x:{th:"คซ", cue:"ปกติอยู่ท้ายคำ เช่น box"},
-  y:{th:"เยอะ", tts:"yuh"},
-  z:{th:"ซซซ~ (สั่น)", cue:"เหมือนผึ้ง zzz คอสั่น", tts:"zzz"},
-  sh:{th:"ชู่ว~", cue:"ห่อปาก เหมือนบอกให้เงียบ", tts:"shh"},
-  ch:{th:"เชอะ", cue:"สั้นๆ เหมือนจาม", tts:"chuh"},
-  th:{th:"ธ~ (ลิ้น)", cue:"แลบลิ้นแตะฟันบน เป่าลม ไม่ใช่ ท", tts:"thuh"},
-  thv:{th:"ด~ (ลิ้น)", cue:"แลบลิ้นแตะฟันบน ให้สั่น ไม่ใช่ ด", tts:"the"},
-  wh:{th:"วอะ", cue:"ห่อปากกลม", tts:"wuh"},
+  y:{th:"เยอะ"},
+  z:{th:"ซซซ~ (สั่น)", cue:"เหมือนผึ้ง zzz คอสั่น"},
+  sh:{th:"ชู่ว~", cue:"ห่อปาก เหมือนบอกให้เงียบ"},
+  ch:{th:"เชอะ", cue:"สั้นๆ เหมือนจาม"},
+  th:{th:"ธ~ (ลิ้น)", cue:"แลบลิ้นแตะฟันบน เป่าลม ไม่ใช่ ท"},
+  thv:{th:"ด~ (ลิ้น)", cue:"แลบลิ้นแตะฟันบน ให้สั่น ไม่ใช่ ด"},
+  wh:{th:"วอะ", cue:"ห่อปากกลม"},
   ck:{th:"ค์"},
   ng:{th:"ง~"},
   c_soft:{th:"ซ~", cue:"c หน้า e i y ออกเสียง ซ"},
