@@ -209,6 +209,7 @@
   <div class="settings">
     <label class="toggle"><input type="checkbox" id="optAuto"> เปิดไมค์อัตโนมัติเมื่อขึ้นคำใหม่</label>
     <label class="toggle"><input type="checkbox" id="optLenient"> โหมดใจดี (รับเสียงใกล้เคียง)</label>
+    <label class="toggle"><input type="checkbox" id="optNoMic"> ไม่ใช้ไมค์ (ผู้ปกครองกด ✔ / ✖ ตัดสิน)</label>
     <label class="toggle"><input type="checkbox" id="optHints"> แสดงคำอ่านภาษาไทยใต้ตัวอักษร</label>
     <button class="toggle" id="resetBtn" style="color:var(--muted)">↺ ล้างความคืบหน้า</button>
   </div>
@@ -740,8 +741,15 @@ function listen(){
     bubble(`ได้ยิน… <span class="heard">${escapeHtml(alts[0])}</span>`, "");
   };
   r.onerror=e=>{
-    if(e.error==="not-allowed"||e.error==="service-not-allowed"){ done=true; bubble("ต้องกด <b>อนุญาต</b> ให้ใช้ไมโครโฟนก่อนนะ","hint"); }
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+      done=true;
+      navigator.mediaDevices?.enumerateDevices?.().then(ds=>{
+        if(!ds.some(d=>d.kind==="audioinput")) setNoMic(true,true);
+        else { bubble("ต้องกด <b>อนุญาต</b> ให้ใช้ไมโครโฟนก่อนนะ หรือเปิด “ไม่ใช้ไมค์” ในหน้าแรก","hint"); $("#extra").classList.add("show"); }
+      }).catch(()=>setNoMic(true,true));
+    }
     else if(e.error==="network"){ done=true; bubble("ระบบฟังเสียงต้องต่ออินเทอร์เน็ต ลองใหม่อีกครั้ง","hint"); }
+    else if(e.error==="audio-capture"){ done=true; setNoMic(true, true); }
   };
   r.onend=()=>{ S.listening=false; setMic(false); if(!done && !S.locked) bubble("ไม่ได้ยินเลย 🙉 กดไมค์แล้วพูดดังๆ อีกทีนะ","hint"); };
   try{ r.start(); }catch{ return; }
@@ -954,10 +962,29 @@ $("#resetBtn").onclick=()=>{ if(confirm("ล้างดาว เหรีย�
 window.addEventListener("resize",()=>{ if($("#play").classList.contains("active")) placeFrog(false); });
 document.addEventListener("keydown",e=>{ if(e.code==="Space" && $("#play").classList.contains("active") && S.L?.mode!=="tap"){ e.preventDefault(); $("#micBtn").click(); } });
 
+// โหมดไม่ใช้ไมค์: ซ่อนไมค์ แสดงปุ่ม ✔/✖ ให้ผู้ปกครองตัดสิน
+function setNoMic(on, detected=false){
+  settings.noMic=on; store.set("hoppy-settings",settings);
+  $("#optNoMic").checked=on;
+  $("#micWrap").style.display = on ? "none" : "";
+  $("#judge").style.display = on ? "flex" : "none";
+  if(on && detected && $("#play").classList.contains("active"))
+    bubble("🎙️ ไม่พบไมโครโฟนในเครื่องนี้ ให้เด็กอ่านออกเสียง แล้วผู้ปกครองกด ✔ หรือ ✖","hint");
+}
+$("#optNoMic").onchange=e=>setNoMic(e.target.checked);
+const _listen = listen;
+listen = function(){ if(settings.noMic) return; _listen(); };
+
 if(!SR){
   $("#warn").style.display="block";
-  $("#micWrap").style.display="none";
-  $("#judge").style.display="flex";
+  $("#optNoMic").disabled=true;
+  setNoMic(true);
+} else {
+  setNoMic(!!settings.noMic);
+  // ไม่มีอุปกรณ์รับเสียงเลย → เปิดโหมดไม่ใช้ไมค์ให้อัตโนมัติ
+  navigator.mediaDevices?.enumerateDevices?.().then(ds=>{
+    if(!ds.some(d=>d.kind==="audioinput")) setNoMic(true);
+  }).catch(()=>{});
 }
 renderHome();
 openDB().then(dbAll);
