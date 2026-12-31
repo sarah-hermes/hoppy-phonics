@@ -2,7 +2,7 @@
 
 ## Consonant sounds (`sounds/ph/`)
 
-Cut from IPA recordings on [Wikimedia Commons](https://commons.wikimedia.org/). Each clip keeps only the consonant part of the original (the vowel was removed), was loudness-normalised, and for **p, t, k** a very short, soft breath (about 40 ms, high-passed) from the *h* recording was blended in so they sound aspirated like English. These modified clips are shared under the same licence as the originals.
+Cut from IPA recordings on [Wikimedia Commons](https://commons.wikimedia.org/). Each clip keeps only the consonant part of the original (the vowel was removed), was loudness-normalised, and for **p, t, k** a short breath taken from the *h* recording was added so they sound aspirated like English. These modified clips are shared under the same licence as the originals.
 
 | Clip | Original file | Licence | Author |
 |---|---|---|---|
