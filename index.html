@@ -9,159 +9,193 @@
 <style>
   :root{
     --sky:#dff4ff; --pond:#bfe8d6; --deep:#1d5e45; --leaf:#4fb477; --leaf2:#3a9a5f;
-    --sun:#ffc93c; --coral:#ff6b6b; --ink:#21323a; --card:#fffdf6; --muted:#5f7480;
+    --sun:#ffc93c; --amber:#f4a73b; --coral:#ff6b6b; --ink:#21323a; --card:#fffdf6; --muted:#5f7480;
     --vowel:#ff8a3d; --team:#7a5cff; --digraph:#1aa3c9;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
-  body{
-    font-family:"Mitr",system-ui,sans-serif;color:var(--ink);
-    background:linear-gradient(180deg,var(--sky) 0%,#eefaf4 55%,var(--pond) 100%);
-    min-height:100vh;overflow-x:hidden;
-  }
+  body{font-family:"Mitr",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--sky) 0%,#eefaf4 55%,var(--pond) 100%);min-height:100vh;overflow-x:hidden}
   .en{font-family:"Baloo 2",system-ui,sans-serif}
-  button{font-family:inherit;cursor:pointer;border:0;color:inherit}
-  .screen{display:none;max-width:1000px;margin:0 auto;padding:20px 18px 48px}
+  button{font-family:inherit;cursor:pointer;border:0;color:inherit;-webkit-tap-highlight-color:transparent}
+  .screen{display:none;max-width:1000px;margin:0 auto;padding:18px 16px 48px}
   .screen.active{display:block}
 
-  /* ---------- Home ---------- */
-  .hero{display:flex;align-items:center;gap:18px;margin:6px 0 16px;flex-wrap:wrap}
+  /* frog + outfit */
   .frogwrap{position:relative;display:inline-block;line-height:1}
   .frogwrap .hat{position:absolute;left:50%;transform:translateX(-50%);top:-.42em;font-size:.55em;pointer-events:none}
-  .hero .frogwrap{font-size:76px;animation:bob 2.4s ease-in-out infinite}
-  .hero h1{margin:0;font-family:"Baloo 2";font-size:clamp(34px,6vw,54px);line-height:1;color:var(--deep)}
+  .frogwrap .face{position:absolute;left:50%;transform:translateX(-50%);top:.16em;font-size:.42em;pointer-events:none}
+
+  /* ---------- Home ---------- */
+  .hero{display:flex;align-items:center;gap:16px;margin:4px 0 14px;flex-wrap:wrap}
+  .hero .frogwrap{font-size:72px;animation:bob 2.4s ease-in-out infinite}
+  .hero h1{margin:0;font-family:"Baloo 2";font-size:clamp(32px,6vw,52px);line-height:1;color:var(--deep)}
   .hero p{margin:6px 0 0;color:var(--muted);font-size:16px}
-  .hero .grow{flex:1;min-width:220px}
-  .wallet{display:flex;gap:10px;flex-wrap:wrap}
-  .pill{background:#fff;border-radius:999px;padding:10px 16px;font-size:16px;box-shadow:0 3px 0 #cfe3d8;display:flex;align-items:center;gap:6px}
+  .hero .grow{flex:1;min-width:200px}
+  .wallet{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{background:#fff;border-radius:999px;padding:10px 14px;font-size:16px;box-shadow:0 3px 0 #cfe3d8;display:flex;align-items:center;gap:6px;min-height:46px}
   .pill b{font-family:"Baloo 2";font-size:20px;color:#b8860b}
-  .zone{margin:26px 0 0}
-  .zone h2{margin:0 0 4px;font-size:21px;font-weight:500;color:var(--deep);display:flex;align-items:center;gap:10px}
+  .bigrow{display:flex;gap:14px;flex-wrap:wrap;align-items:stretch;margin:4px 0 8px}
+  .playnext{flex:2;min-width:260px;background:var(--leaf);color:#fff;border-radius:26px;padding:18px 22px;text-align:left;box-shadow:0 7px 0 var(--leaf2);display:flex;align-items:center;gap:16px}
+  .playnext .ic{font-size:54px}
+  .playnext b{display:block;font-size:24px;font-weight:500}
+  .playnext span{font-size:15px;opacity:.9}
+  .daily{flex:1;min-width:220px;background:#fff;border-radius:22px;padding:14px 18px;box-shadow:0 5px 0 #cfe3d8}
+  .daily .bar{height:16px;border-radius:999px;background:#eef3f0;overflow:hidden;margin:8px 0 4px}
+  .daily .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),#ffb800);border-radius:999px;transition:width .5s}
+  .daily small{color:var(--muted)}
+  .reviewcard{background:#fff6d8;border-radius:20px;padding:12px 16px;display:none;align-items:center;gap:12px;margin:8px 0}
+  .reviewcard.show{display:flex}
+  .reviewcard b{flex:1;font-weight:500}
+  .zone{margin:24px 0 0}
+  .zone h2{margin:0 0 4px;font-size:20px;font-weight:500;color:var(--deep);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .zone h2 .tag{font-family:"Baloo 2";background:var(--deep);color:#fff;border-radius:10px;padding:0 10px;font-size:16px}
-  .zone > p{margin:0 0 12px;color:var(--muted);font-size:14px}
-  .levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
-  .lvl{
-    background:var(--card);border-radius:20px;padding:14px 14px 12px;text-align:left;
-    box-shadow:0 5px 0 #cfe3d8,0 10px 22px rgba(29,94,69,.08);transition:transform .15s;position:relative
-  }
+  .zone > p{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+  .lvl{background:var(--card);border-radius:20px;padding:14px 14px 12px;text-align:left;box-shadow:0 5px 0 #cfe3d8,0 10px 22px rgba(29,94,69,.08);transition:transform .15s;position:relative;min-height:120px}
   .lvl:hover:not(.locked){transform:translateY(-3px)}
-  .lvl .num{width:36px;height:36px;border-radius:50%;background:var(--leaf);color:#fff;display:grid;place-items:center;font-family:"Baloo 2";font-size:18px;margin-bottom:6px}
+  .lvl .num{width:40px;height:40px;border-radius:50%;background:var(--leaf);color:#fff;display:grid;place-items:center;font-size:20px;margin-bottom:6px}
+  .lvl.boss .num{background:#2f6f5a}
   .lvl h3{margin:0 0 2px;font-size:16px;font-weight:500}
   .lvl .focus{font-size:13px;color:var(--muted)}
   .lvl .sample{font-family:"Baloo 2";font-size:16px;color:var(--deep);margin-top:4px}
   .lvl .stars{position:absolute;top:14px;right:14px;font-size:15px;letter-spacing:1px}
-  .lvl .mode{position:absolute;top:40px;right:14px;font-size:12px;color:var(--muted)}
   .lvl.locked{opacity:.5;cursor:not-allowed;filter:grayscale(.6)}
   .lvl.locked .num{background:#9aa9a2}
-  .settings{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 0}
-  .toggle{display:flex;align-items:center;gap:10px;background:#ffffffb0;padding:10px 14px;border-radius:14px;font-size:15px}
-  .toggle input{width:20px;height:20px;accent-color:var(--leaf)}
-  .warn-banner{background:#fff3cd;border:2px solid #ffd76a;border-radius:16px;padding:12px 16px;margin-bottom:12px;display:none}
+  .lvl.next{outline:4px solid var(--sun);outline-offset:2px}
+  .homefoot{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
 
   /* ---------- Play ---------- */
-  .topbar{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
-  .iconbtn{background:#fff;border-radius:14px;padding:10px 14px;font-size:16px;box-shadow:0 3px 0 #cfe3d8}
-  .topbar .title{flex:1;min-width:180px}
-  .topbar .title b{display:block;font-weight:500;font-size:18px}
+  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .iconbtn{background:#fff;border-radius:14px;padding:10px 14px;font-size:16px;box-shadow:0 3px 0 #cfe3d8;min-height:46px}
+  .topbar .title{flex:1;min-width:160px}
+  .topbar .title b{display:block;font-weight:500;font-size:17px}
   .topbar .title span{color:var(--muted);font-size:14px}
   .count{font-family:"Baloo 2";font-size:22px;color:var(--deep)}
   .streak{font-size:16px;background:#fff1e0;border-radius:999px;padding:6px 12px;display:none}
   .streak.show{display:inline-block;animation:pop .4s}
 
-  .pond{position:relative;height:96px;margin:6px 0 18px;border-radius:24px;background:linear-gradient(180deg,#9fd8ef,#7cc7e4);overflow:hidden;box-shadow:inset 0 -8px 0 rgba(0,0,0,.06)}
-  .pads{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;padding:0 12px}
-  .pad{width:min(46px,6vw);height:28px;border-radius:50%;background:var(--leaf2);position:relative;box-shadow:0 3px 0 rgba(0,0,0,.15);transition:background .3s}
+  .pond{position:relative;height:92px;margin:6px 0 16px;border-radius:24px;background:linear-gradient(180deg,#9fd8ef,#7cc7e4);overflow:hidden;box-shadow:inset 0 -8px 0 rgba(0,0,0,.06)}
+  .pads{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;padding:0 10px}
+  .pad{width:min(44px,5.4vw);height:26px;border-radius:50%;background:var(--leaf2);position:relative;box-shadow:0 3px 0 rgba(0,0,0,.15);transition:background .3s}
   .pad.done{background:#86d39e}
-  .pad.done::before{content:"⭐";position:absolute;left:50%;top:-4px;transform:translateX(-50%);font-size:13px}
+  .pad.done::before{content:"⭐";position:absolute;left:50%;top:-4px;transform:translateX(-50%);font-size:12px}
   .pad.goal{background:var(--sun)}
-  .frogger{position:absolute;top:14px;font-size:42px;transition:left .55s cubic-bezier(.3,1.6,.5,1);transform:translateX(-50%);z-index:2}
+  .pad.boss{background:transparent;box-shadow:none;width:auto;height:auto;font-size:30px}
+  .frogger{position:absolute;top:14px;font-size:40px;transition:left .55s cubic-bezier(.3,1.6,.5,1);transform:translateX(-50%);z-index:3}
   .frogger.hop{animation:hop .55s ease}
   .frogger.gulp{animation:gulp .4s ease}
-  .frogger.sad{animation:wob .5s ease}
+  .frogger.sad{animation:tilt .6s ease}
   .fishy{position:absolute;bottom:6px;font-size:22px;animation:swim 13s linear infinite;opacity:.85;z-index:1}
-  .fly{position:fixed;font-size:30px;z-index:35;pointer-events:none;transition:left .7s ease-in,top .7s cubic-bezier(.5,-0.6,.6,1),transform .7s}
-  .combo{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-family:"Baloo 2";font-weight:800;font-size:clamp(40px,8vw,80px);color:#ff8a3d;text-shadow:0 4px 0 #fff,0 10px 24px rgba(0,0,0,.18);z-index:45;pointer-events:none;white-space:nowrap;animation:comboPop 1.3s ease forwards}
-  .golden .tile{border-color:#f5c400;background:linear-gradient(180deg,#fffbe6,#fff1b0);box-shadow:0 0 20px rgba(255,201,60,.75)}
-  .golden .choice{border-color:#f5c400;box-shadow:0 0 16px rgba(255,201,60,.7)}
-  .goldtag{display:none;margin:0 auto 6px;width:max-content;background:linear-gradient(90deg,#ffd75e,#ffb800);color:#5a3d00;border-radius:999px;padding:4px 14px;font-size:15px;animation:pop .5s}
-  .golden .goldtag{display:block}
-  .float{position:fixed;font-family:"Baloo 2";font-size:30px;color:#b8860b;pointer-events:none;z-index:40;animation:rise 1.1s ease forwards;text-shadow:0 2px 0 #fff}
+  .decor{position:absolute;right:8px;bottom:2px;font-size:22px;z-index:2;letter-spacing:2px}
+  @media (max-width:520px){ .frogger{font-size:32px;top:20px} .pond{height:84px} }
 
-  .card{background:var(--card);border-radius:30px;padding:24px 18px 22px;text-align:center;box-shadow:0 8px 0 #d3e6dc,0 18px 40px rgba(29,94,69,.12);position:relative;min-height:320px}
-  .picture{font-size:60px;height:68px;line-height:68px;transition:transform .4s,opacity .4s}
+  .card{background:var(--card);border-radius:30px;padding:22px 14px 22px;text-align:center;box-shadow:0 8px 0 #d3e6dc,0 18px 40px rgba(29,94,69,.12);position:relative;min-height:330px}
+  .goldtag{display:none;margin:0 auto 6px;width:max-content;max-width:100%;background:linear-gradient(90deg,#ffd75e,#ffb800);color:#5a3d00;border-radius:999px;padding:4px 14px;font-size:15px;animation:pop .5s}
+  .golden .goldtag{display:block}
+  .picture{font-size:58px;height:66px;line-height:66px;transition:transform .4s,opacity .4s}
   .picture.hidden{opacity:0;transform:scale(.3)}
-  .tiles{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:6px 0 30px}
-  .tile{
-    font-family:"Baloo 2";font-weight:800;font-size:clamp(50px,10vw,92px);line-height:1;
-    min-width:.9em;padding:12px 14px 4px;border-radius:20px;background:#fff;border:4px solid #e3efe8;
-    position:relative;transition:all .25s;cursor:pointer
-  }
-  .tile .th{position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);font:400 15px "Mitr";color:var(--muted);white-space:nowrap}
-  .tile.v{color:var(--vowel)} .tile.long{color:var(--vowel)}
-  .tile.long::after{content:"";position:absolute;top:6px;left:22%;right:22%;height:5px;border-radius:3px;background:var(--vowel)}
+  .tiles{display:flex;justify-content:center;column-gap:.35em;row-gap:36px;flex-wrap:wrap;margin:6px auto 30px;font-size:88px;max-width:100%}
+  .wgrp{display:flex;gap:8px;flex-wrap:nowrap;flex:none}
+  .tile{font-family:"Baloo 2";font-weight:800;font-size:1em;line-height:1;min-width:.9em;padding:.13em .16em .04em;border-radius:.22em;background:#fff;border:4px solid #e3efe8;position:relative;transition:transform .25s,background .25s,border-color .25s;cursor:pointer;flex:none}
+  .tile .th{position:absolute;bottom:-25px;left:50%;transform:translateX(-50%);font:400 15px "Mitr";color:var(--muted);white-space:nowrap}
+  .tile.v,.tile.long{color:var(--vowel)}
+  .tile.long::after{content:"";position:absolute;top:.07em;left:22%;right:22%;height:5px;border-radius:3px;background:var(--vowel)}
   .tile.team{color:var(--team)} .tile.dg{color:var(--digraph)}
-  .tile.silent{color:#b8c4c0;font-size:clamp(38px,7vw,66px);align-self:flex-end}
+  .tile.word{color:#c0398a}
+  .tile.silent{color:#b8c4c0;font-size:.72em;align-self:flex-end}
   .tile.new{border-color:var(--sun);background:#fff8de;animation:pop .6s ease}
   .tile.new::before{content:"ใหม่!";position:absolute;top:-24px;left:50%;transform:translateX(-50%);font:500 12px "Mitr";color:#b8860b;background:#fff1b8;border-radius:8px;padding:1px 7px;white-space:nowrap}
   .tile.lit{background:#e6fff0;border-color:var(--leaf);transform:translateY(-6px)}
-  .tile.oops{border-color:var(--coral);background:#ffecec;animation:shake .4s}
+  .tile.look{border:4px dashed var(--amber);background:#fff6e5}
+  .tile.look::before{content:"?";position:absolute;top:-14px;right:-10px;width:26px;height:26px;border-radius:50%;background:var(--amber);color:#fff;font:500 16px/26px "Mitr";text-align:center}
   .tile.good{border-color:var(--leaf);background:#e6fff0}
   .nohints .tile .th{display:none}
+  .tile.peek .th{display:block!important}
 
-  .bubble{margin:8px auto 0;max-width:540px;min-height:52px;padding:12px 18px;border-radius:18px;background:#f1f7f4;font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-  .bubble.ok{background:#dbf7e6;color:#17663b} .bubble.no{background:#ffe7e7;color:#a23535} .bubble.hint{background:#fff6d8;color:#7a5b00}
+  .bubble{margin:8px auto 0;max-width:560px;min-height:52px;padding:12px 18px;border-radius:18px;background:#f1f7f4;font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+  .bubble.ok{background:#dbf7e6;color:#17663b} .bubble.soft{background:#fff4e0;color:#7a4f00} .bubble.hint{background:#fff6d8;color:#7a5b00}
   .heard{font-family:"Baloo 2";font-size:20px}
+  .dots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--coral);margin:0 3px;animation:dot 1s infinite}
+  .dots i:nth-child(2){animation-delay:.15s} .dots i:nth-child(3){animation-delay:.3s}
 
-  .controls{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:20px;flex-wrap:wrap}
-  .soft{background:#fff;border-radius:18px;padding:12px 18px;font-size:16px;box-shadow:0 4px 0 #cfe3d8}
+  .controls{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:18px;flex-wrap:wrap}
+  .soft{background:#fff;border-radius:18px;padding:12px 16px;font-size:16px;box-shadow:0 4px 0 #cfe3d8;min-height:50px}
   .soft:active{transform:translateY(3px);box-shadow:0 1px 0 #cfe3d8}
+  .soft.hide{visibility:hidden}
   .mic{width:104px;height:104px;border-radius:50%;background:var(--coral);color:#fff;font-size:46px;box-shadow:0 7px 0 #d94c4c,0 12px 26px rgba(255,107,107,.35)}
   .mic:active{transform:translateY(4px);box-shadow:0 3px 0 #d94c4c}
   .mic.on{background:#ff3f5e;animation:pulse 1.1s infinite}
   .mic-label{font-size:14px;color:var(--muted);text-align:center;margin-top:8px}
   .extra{display:none;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
   .extra.show{display:flex}
-  .extra button{background:transparent;border:2px dashed #b9cfc4;border-radius:14px;padding:8px 14px;color:var(--muted);font-size:15px}
-  .judge{display:none;gap:14px;justify-content:center;margin-top:18px}
-  .judge button{border-radius:18px;padding:16px 22px;font-size:18px;color:#fff}
-  .judge .y{background:var(--leaf);box-shadow:0 5px 0 var(--leaf2)}
-  .judge .n{background:var(--coral);box-shadow:0 5px 0 #d94c4c}
+  .extra button{background:transparent;border:2px dashed #b9cfc4;border-radius:14px;padding:10px 14px;color:var(--muted);font-size:15px;min-height:46px}
+  .judge{display:none;flex-direction:column;align-items:center;gap:8px;margin-top:16px}
+  .judge .row{gap:14px}
+  .judge small{color:var(--muted)}
+  .hold{position:relative;overflow:hidden}
+  .hold::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:var(--p,0%);background:rgba(0,0,0,.25);transition:width .05s linear}
+  .judge .y,.judge .n{border-radius:16px;padding:12px 18px;font-size:16px;color:#fff}
+  .judge .y{background:var(--leaf);box-shadow:0 4px 0 var(--leaf2)}
+  .judge .n{background:#9aa9a2;box-shadow:0 4px 0 #7f8c86}
 
-  /* tap mode */
-  .tapzone{display:none}
-  .tapmode .tapzone{display:block}
-  .tapmode .wordzone{display:none}
-  .bigplay{width:120px;height:120px;border-radius:50%;background:var(--sun);font-size:52px;box-shadow:0 7px 0 #e0a800;margin:6px auto 0;display:grid;place-items:center}
+  /* tap / flies / build */
+  .modezone{display:none}
+  .m-read .z-read,.m-tap .z-tap,.m-flies .z-tap,.m-build .z-build{display:block}
+  .m-tap .z-read,.m-flies .z-read,.m-build .z-read{display:none}
+  .bigplay{width:116px;height:116px;border-radius:50%;background:var(--sun);font-size:50px;box-shadow:0 7px 0 #e0a800;margin:4px auto 0;display:grid;place-items:center}
   .bigplay:active{transform:translateY(4px);box-shadow:0 3px 0 #e0a800}
-  .choices{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:22px 0 6px}
-  .choice{font-family:"Baloo 2";font-weight:800;font-size:64px;width:110px;height:110px;border-radius:24px;background:#fff;border:4px solid #e3efe8;box-shadow:0 5px 0 #d3e6dc;line-height:1}
+  .choices{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:20px 0 6px}
+  .choice{font-family:"Baloo 2";font-weight:800;font-size:60px;min-width:108px;height:108px;padding:0 14px;border-radius:24px;background:#fff;border:4px solid #e3efe8;box-shadow:0 5px 0 #d3e6dc;line-height:1}
+  .m-flies .choice{font-size:40px;min-width:150px}
+  .m-flies .choice::before{content:"🪰";display:block;font-size:26px;margin-bottom:2px}
   .choice:active{transform:translateY(3px)}
   .choice.right{border-color:var(--leaf);background:#e6fff0}
-  .choice.wrongpick{border-color:var(--coral);background:#ffecec;animation:shake .4s;opacity:.5}
+  .choice.wrongpick{border-color:var(--amber);background:#fff6e5;animation:shake .4s;opacity:.55}
+  .slots{display:flex;gap:8px;justify-content:center;margin:14px 0 8px;font-size:72px}
+  .slot{font-family:"Baloo 2";font-weight:800;min-width:.9em;height:1.2em;line-height:1.15;border-radius:.2em;border:4px dashed #b9cfc4;background:#fff;padding:0 .12em}
+  .slot.filled{border-style:solid;border-color:var(--leaf);background:#e6fff0}
+  .bank{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+  .bank .tile{font-size:54px}
+  .bank .tile.used{visibility:hidden}
+  .bank .tile.nope{border-color:var(--amber);animation:shake .4s}
 
-  .legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:13px;color:var(--muted)}
+  .legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:13px;color:var(--muted)}
   .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
 
   /* ---------- Overlays ---------- */
-  .overlay{position:fixed;inset:0;background:rgba(18,52,40,.45);display:none;place-items:center;z-index:20;padding:20px;overflow:auto}
+  .overlay{position:fixed;inset:0;background:rgba(18,52,40,.45);display:none;place-items:center;z-index:20;padding:16px;overflow:auto}
   .overlay.show{display:grid}
-  .panel{background:var(--card);border-radius:30px;padding:28px 24px;text-align:center;max-width:440px;width:100%;animation:pop .4s}
-  .panel.wide{max-width:720px;text-align:left}
-  .panel h2{margin:6px 0;font-size:26px;font-weight:500;color:var(--deep)}
-  .win .big{font-size:80px;animation:bob 1.6s infinite}
+  .panel{background:var(--card);border-radius:30px;padding:26px 22px;text-align:center;max-width:440px;width:100%;animation:pop .4s}
+  .panel.wide{max-width:760px;text-align:left}
+  .panel h2{margin:6px 0;font-size:25px;font-weight:500;color:var(--deep)}
+  .panel .big{font-size:80px;animation:bob 1.6s infinite}
   .win .stars{font-size:46px;letter-spacing:6px;margin:8px 0 6px}
   .win .stars span{display:inline-block;animation:pop .5s backwards}
-  .win .earned{font-size:20px;margin:0 0 14px}
+  .win .earned{font-size:19px;margin:0 0 12px}
   .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-  .primary{background:var(--leaf);color:#fff;border-radius:16px;padding:12px 20px;font-size:17px;box-shadow:0 5px 0 var(--leaf2)}
-  .shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:16px 0}
-  .item{background:#fff;border-radius:18px;padding:14px 10px;text-align:center;border:3px solid #e3efe8}
-  .item .ic{font-size:44px}
+  .primary{background:var(--leaf);color:#fff;border-radius:16px;padding:12px 20px;font-size:17px;box-shadow:0 5px 0 var(--leaf2);min-height:50px}
+  .tabs{display:flex;gap:8px;margin:12px 0}
+  .tabs button{border-radius:12px;padding:8px 14px;background:#eef3f0}
+  .tabs button.on{background:var(--deep);color:#fff}
+  .shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px;margin:12px 0}
+  .item{background:#fff;border-radius:18px;padding:12px 8px;text-align:center;border:3px solid #e3efe8}
+  .item .ic{font-size:42px}
   .item .nm{font-size:14px;margin:4px 0 8px}
-  .item button{border-radius:12px;padding:6px 12px;font-size:14px;background:var(--sun)}
+  .item button{border-radius:12px;padding:6px 12px;font-size:14px;background:var(--sun);min-height:36px}
   .item.owned button{background:#e6fff0}
   .item.worn{border-color:var(--leaf)}
-  .reclist{max-height:58vh;overflow:auto;margin:12px 0;border-radius:16px;background:#fff}
+  .stickergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;max-height:56vh;overflow:auto;margin:12px 0}
+  .sticker{background:#fff;border-radius:14px;padding:6px 4px;text-align:center;font-size:34px;border:2px solid #e3efe8}
+  .sticker small{display:block;font:600 13px "Baloo 2";color:var(--deep)}
+  .sticker.no{filter:grayscale(1);opacity:.35}
+  .parentgrid{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+  .toggle{display:flex;align-items:center;gap:10px;background:#f6faf8;padding:10px 14px;border-radius:14px;font-size:15px}
+  .toggle input,.toggle select{accent-color:var(--leaf)}
+  .toggle input[type=checkbox]{width:20px;height:20px}
+  .toggle select{font:inherit;padding:4px 8px;border-radius:8px}
+  .report{background:#fff;border-radius:14px;padding:10px 14px;font-size:15px}
+  .report .chip{display:inline-block;background:#fff4e0;border-radius:999px;padding:2px 10px;margin:3px;font-family:"Baloo 2";font-size:17px}
+  .reclist{max-height:52vh;overflow:auto;margin:12px 0;border-radius:16px;background:#fff}
   .recrow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #eef3f0}
   .recrow .u{font-family:"Baloo 2";font-size:24px;min-width:72px}
   .recrow .t{flex:1;color:var(--muted);font-size:15px}
@@ -169,19 +203,28 @@
   .recrow button.rec.on{background:var(--coral);color:#fff}
   .recrow .has{color:var(--leaf);font-size:13px}
   .rechead{font-weight:500;padding:10px 12px;background:#f1f7f4;position:sticky;top:0}
+  .tut .step{font-size:90px;margin:8px 0}
+  .tut p{font-size:19px;margin:6px 0 16px}
+  .tut .dotsnav{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
+  .tut .dotsnav i{width:10px;height:10px;border-radius:50%;background:#d3e6dc}
+  .tut .dotsnav i.on{background:var(--leaf)}
 
+  .float{position:fixed;font-family:"Baloo 2";font-size:30px;color:#b8860b;pointer-events:none;z-index:40;animation:rise 1.1s ease forwards;text-shadow:0 2px 0 #fff}
+  .fly{position:fixed;font-size:30px;z-index:35;pointer-events:none;transition:left .7s ease-in,top .7s cubic-bezier(.5,-0.6,.6,1),transform .7s}
+  .combo{position:fixed;left:50%;top:14%;transform:translate(-50%,-50%);font-family:"Baloo 2";font-weight:800;font-size:clamp(34px,7vw,64px);color:#ff8a3d;text-shadow:0 4px 0 #fff,0 10px 24px rgba(0,0,0,.18);z-index:45;pointer-events:none;white-space:nowrap;animation:comboPop 1.3s ease forwards}
   .confetti{position:fixed;width:10px;height:14px;top:-20px;z-index:30;pointer-events:none;border-radius:3px;animation:fall linear forwards}
   @keyframes bob{50%{transform:translateY(-8px)}}
   @keyframes hop{0%{transform:translateX(-50%) translateY(0)}45%{transform:translateX(-50%) translateY(-34px) scale(1.1)}100%{transform:translateX(-50%) translateY(0)}}
+  @keyframes gulp{50%{transform:translateX(-50%) scale(1.35)}}
+  @keyframes tilt{40%{transform:translateX(-50%) rotate(-8deg)}}
   @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
   @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,63,94,.55),0 7px 0 #d94c4c}100%{box-shadow:0 0 0 26px rgba(255,63,94,0),0 7px 0 #d94c4c}}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-  @keyframes gulp{50%{transform:translateX(-50%) scale(1.35)}}
-  @keyframes wob{25%{transform:translateX(-50%) rotate(-14deg)}75%{transform:translateX(-50%) rotate(14deg)}}
+  @keyframes rise{0%{opacity:0;transform:translateY(10px) scale(.7)}20%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-70px)}}
   @keyframes swim{from{left:-40px}to{left:104%}}
   @keyframes comboPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) scale(.9)}}
-  @keyframes rise{0%{opacity:0;transform:translateY(10px) scale(.7)}20%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-70px)}}
+  @keyframes dot{50%{transform:translateY(-6px);opacity:.5}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -190,28 +233,33 @@
 <!-- ================= HOME ================= -->
 <section id="home" class="screen active">
   <div class="hero">
-    <div class="frogwrap" id="heroFrog">🐸<span class="hat"></span></div>
+    <div class="frogwrap" id="heroFrog">🐸<span class="hat"></span><span class="face"></span></div>
     <div class="grow">
       <h1>Hoppy Phonics</h1>
-      <p>อ่านคำให้ถูก เก็บเหรียญ แล้วแต่งตัวให้กบน้อย</p>
+      <p>อ่านคำ ช่วยกบกระโดดข้ามบึง แล้วเก็บของแต่งตัว</p>
     </div>
     <div class="wallet">
-      <div class="pill">🪙 <b id="coinTxt">0</b></div>
-      <button class="pill" id="shopBtn">🛍️ ร้านหมวก</button>
-      <button class="pill" id="recBtn">🎙️ อัดเสียงเอง</button>
+      <div class="pill">🪙 <b class="coinTxt">0</b></div>
+      <button class="pill" id="shopBtn">🛍️ ร้านค้า</button>
+      <button class="pill" id="bookBtn">📒 สมุดสติกเกอร์</button>
     </div>
   </div>
-  <div id="warn" class="warn-banner">
-    เบราว์เซอร์นี้ฟังเสียงพูดไม่ได้ ใช้ <b>Chrome</b> หรือ <b>Edge</b> ถ้าอยากให้เกมฟังเอง
-    ตอนนี้ผู้ปกครองกดปุ่ม ✔ / ✖ ตัดสินแทนได้
+  <div class="bigrow">
+    <button class="playnext" id="playNext"><span class="ic">▶️</span><span><b>เล่นต่อ</b><span id="playNextTxt"></span></span></button>
+    <div class="daily">
+      <div>🎁 เป้าหมายวันนี้ <b id="dailyTxt">0/10</b> คำ</div>
+      <div class="bar"><i id="dailyBar" style="width:0%"></i></div>
+      <small id="dailySub">อ่านครบ 10 คำ เปิดหีบสมบัติ</small>
+    </div>
+  </div>
+  <div class="reviewcard" id="reviewCard">
+    <span style="font-size:32px">🔁</span><b id="reviewTxt">มีคำที่เคยพลาด ลองทบทวนกัน</b>
+    <button class="primary" id="reviewBtn">ทบทวน</button>
   </div>
   <div id="zones"></div>
-  <div class="settings">
-    <label class="toggle"><input type="checkbox" id="optAuto"> เปิดไมค์อัตโนมัติเมื่อขึ้นคำใหม่</label>
-    <label class="toggle"><input type="checkbox" id="optLenient"> โหมดใจดี (รับเสียงใกล้เคียง)</label>
-    <label class="toggle"><input type="checkbox" id="optNoMic"> ไม่ใช้ไมค์ (ผู้ปกครองกด ✔ / ✖ ตัดสิน)</label>
-    <label class="toggle"><input type="checkbox" id="optHints"> แสดงคำอ่านภาษาไทยใต้ตัวอักษร</label>
-    <button class="toggle" id="resetBtn" style="color:var(--muted)">↺ ล้างความคืบหน้า</button>
+  <div class="homefoot">
+    <button class="pill hold" id="parentBtn" title="กดค้างไว้">🔒 สำหรับผู้ปกครอง (กดค้าง)</button>
+    <button class="pill" id="tutBtn">❓ วิธีเล่น</button>
   </div>
 </section>
 
@@ -221,70 +269,74 @@
     <button class="iconbtn" id="backBtn">← กลับ</button>
     <div class="title"><b id="lvlName"></b><span id="lvlTip"></span></div>
     <span class="streak" id="streak"></span>
-    <div class="pill">🪙 <b id="coinTxt2">0</b></div>
+    <div class="pill">🪙 <b class="coinTxt">0</b></div>
     <div class="count en" id="count"></div>
   </div>
 
   <div class="pond">
     <span class="fishy">🐟</span>
-    <span class="fishy" style="animation-delay:-7s;animation-duration:17s;bottom:58px">🐠</span>
+    <span class="fishy" style="animation-delay:-7s;animation-duration:17s;bottom:56px">🐠</span>
+    <span class="decor" id="decor"></span>
     <div class="pads" id="pads"></div>
-    <div class="frogger frogwrap" id="frogger">🐸<span class="hat"></span></div>
+    <div class="frogger frogwrap" id="frogger">🐸<span class="hat"></span><span class="face"></span></div>
   </div>
 
-  <div class="card" id="card">
-    <div class="goldtag">✨ คำทองคำ! อ่านถูกได้เหรียญ x2</div>
+  <div class="card m-read" id="card">
+    <div class="goldtag">✨ คำทองคำ! ได้เหรียญ x2</div>
     <div class="picture hidden" id="picture"></div>
 
-    <!-- โหมดอ่านคำ (พูดใส่ไมค์) -->
-    <div class="wordzone">
-      <div class="tiles" id="tiles"></div>
-    </div>
-
-    <!-- โหมดฟังแล้วแตะ -->
-    <div class="tapzone">
-      <button class="bigplay" id="tapPlay" aria-label="ฟังเสียงอีกครั้ง">🔊</button>
+    <div class="modezone z-read"><div class="tiles" id="tiles"></div></div>
+    <div class="modezone z-tap">
+      <button class="bigplay" id="tapPlay" aria-label="ฟังอีกครั้ง">🔊</button>
       <div class="choices" id="choices"></div>
+    </div>
+    <div class="modezone z-build">
+      <button class="bigplay" id="buildPlay" aria-label="ฟังอีกครั้ง">🔊</button>
+      <div class="slots" id="slots"></div>
+      <div class="bank" id="bank"></div>
     </div>
 
     <div class="bubble" id="bubble"></div>
 
-    <div class="wordzone">
-      <div class="controls" id="controls">
+    <div class="modezone z-read">
+      <div class="controls">
         <button class="soft" id="hearBtn">🔊 ฟังทั้งคำ</button>
         <div id="micWrap">
           <button class="mic" id="micBtn" aria-label="กดเพื่อพูด">🎤</button>
-          <div class="mic-label" id="micLabel">กดแล้วพูด</div>
+          <div class="mic-label" id="micLabel">กดแล้วอ่าน</div>
         </div>
         <button class="soft" id="slowBtn">🐢 สะกดทีละเสียง</button>
       </div>
       <div class="judge" id="judge">
-        <button class="y" id="judgeYes">✔ อ่านถูก</button>
-        <button class="n" id="judgeNo">✖ ยังไม่ถูก</button>
+        <small>ให้เด็กอ่านให้ฟัง แล้วผู้ปกครอง <b>กดค้าง</b> ปุ่ม</small>
+        <div class="row">
+          <button class="y hold" id="judgeYes">✔ อ่านถูก</button>
+          <button class="n hold" id="judgeNo">↺ ลองอีกที</button>
+        </div>
       </div>
       <div class="extra" id="extra">
-        <button id="passBtn">👍 ผู้ปกครองให้ผ่าน</button>
-        <button id="skipBtn">⏭ ข้ามคำนี้</button>
+        <button class="hold" id="passBtn">👍 ผู้ปกครองให้ผ่าน (กดค้าง)</button>
+        <button id="skipBtn">⏭ ข้ามไปก่อน</button>
       </div>
       <div class="legend">
         <span><i style="background:var(--vowel)"></i>สระ (ขีดบน = เสียงยาว)</span>
         <span><i style="background:var(--digraph)"></i>2 ตัว 1 เสียง</span>
         <span><i style="background:var(--team)"></i>สระคู่ / สระ + r</span>
         <span><i style="background:var(--sun)"></i>ตัวที่เปลี่ยน</span>
-        <span>แตะตัวอักษรเพื่อฟังเสียง</span>
+        <span>👆 แตะตัวอักษรเพื่อฟังเสียง</span>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ================= WIN ================= -->
+<!-- ================= OVERLAYS ================= -->
 <div class="overlay" id="winBox">
   <div class="panel win">
-    <div class="big frogwrap">🐸<span class="hat"></span></div>
+    <div class="big frogwrap">🐸<span class="hat"></span><span class="face"></span></div>
     <h2 id="winTitle">ข้ามบึงสำเร็จ!</h2>
     <div class="stars" id="winStars"></div>
     <div class="earned" id="winCoins"></div>
-    <p id="winMsg" style="color:var(--muted);margin:0 0 18px"></p>
+    <p id="winMsg" style="color:var(--muted);margin:0 0 16px"></p>
     <div class="row">
       <button class="soft" id="againBtn">↺ เล่นอีกครั้ง</button>
       <button class="primary" id="nextBtn">ด่านต่อไป →</button>
@@ -293,115 +345,93 @@
   </div>
 </div>
 
-<!-- ================= SHOP ================= -->
+<div class="overlay" id="chestBox">
+  <div class="panel">
+    <div class="big">🎁</div>
+    <h2>เปิดหีบสมบัติ!</h2>
+    <p id="chestMsg" style="font-size:19px"></p>
+    <button class="primary" id="chestClose">เย้!</button>
+  </div>
+</div>
+
+<div class="overlay" id="breakBox">
+  <div class="panel">
+    <div class="big">😴</div>
+    <h2>พักสายตากันหน่อยนะ</h2>
+    <p style="color:var(--muted)">เล่นมาสักพักแล้ว ไปดื่มน้ำ มองไกลๆ แล้วค่อยกลับมาเล่นใหม่</p>
+    <div class="row">
+      <button class="primary" id="breakHome">พักก่อน</button>
+      <button class="soft hold" id="breakMore">เล่นต่อ (ผู้ปกครองกดค้าง)</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="shopBox">
   <div class="panel wide">
-    <h2>🛍️ ร้านหมวกของกบน้อย</h2>
-    <p style="color:var(--muted);margin:0">เก็บเหรียญจากการอ่านถูก แล้วมาซื้อของแต่งตัว · มีอยู่ 🪙 <b id="coinTxt3">0</b></p>
+    <h2>🛍️ ร้านค้าของกบน้อย</h2>
+    <p style="color:var(--muted);margin:0">มีอยู่ 🪙 <b class="coinTxt">0</b> · หมวกใส่ได้ 1 ใบ แว่น 1 อัน ของแต่งบ่อใส่ได้ทุกชิ้น</p>
+    <div class="tabs" id="shopTabs"></div>
     <div class="shopgrid" id="shopGrid"></div>
     <div class="row"><button class="primary" id="shopClose">เสร็จแล้ว</button></div>
   </div>
 </div>
 
-<!-- ================= RECORDER ================= -->
+<div class="overlay" id="bookBox">
+  <div class="panel wide">
+    <h2>📒 สมุดสติกเกอร์</h2>
+    <p style="color:var(--muted);margin:0">อ่านคำถูกแล้วจะได้สติกเกอร์รูปคำนั้น · เก็บได้ <b id="bookCount"></b></p>
+    <div class="stickergrid" id="bookGrid"></div>
+    <div class="row"><button class="primary" id="bookClose">ปิด</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="parentBox">
+  <div class="panel wide">
+    <h2>🔒 สำหรับผู้ปกครอง</h2>
+    <div class="report" id="report"></div>
+    <div class="parentgrid">
+      <label class="toggle"><input type="checkbox" id="optNoMic"> ไม่ใช้ไมค์ (เด็กอ่านให้ฟัง ผู้ปกครองกดค้าง ✔)</label>
+      <label class="toggle"><input type="checkbox" id="optAuto"> เปิดไมค์อัตโนมัติเมื่อขึ้นคำใหม่ (เหมาะกับเด็กที่อ่านคล่องแล้ว)</label>
+      <label class="toggle"><input type="checkbox" id="optLenient"> โหมดใจดี: ยอมรับพยัญชนะที่ฟังเพี้ยนเล็กน้อย (สระต้องถูกเสมอ)</label>
+      <label class="toggle">คำอ่านภาษาไทยใต้ตัวอักษร
+        <select id="optHints"><option value="auto">ค่อยๆ หายไป (แนะนำ)</option><option value="always">แสดงตลอด</option><option value="off">ไม่แสดง</option></select></label>
+      <label class="toggle"><input type="checkbox" id="optThai"> เสียงพูดภาษาไทยอธิบายวิธีเล่น</label>
+      <label class="toggle">เตือนพักทุก
+        <select id="optBreak"><option value="10">10 นาที</option><option value="15">15 นาที</option><option value="20">20 นาที</option><option value="0">ไม่เตือน</option></select></label>
+      <label class="toggle"><input type="checkbox" id="optUnlock"> ปลดล็อกทุกด่าน</label>
+      <div class="row" style="justify-content:flex-start">
+        <button class="soft" id="recBtn">🎙️ อัดเสียงเอง</button>
+        <button class="soft" id="resetBtn">↺ ล้างความคืบหน้า</button>
+      </div>
+      <p style="color:var(--muted);font-size:14px;margin:4px 0 0">💡 นั่งเล่นด้วยกัน ชมความพยายามมากกว่าความถูกต้อง ถ้าเกมฟังผิด บอกเด็กว่า “หูกบไม่ค่อยดี” แล้วกด ✔ ให้ได้เลย</p>
+    </div>
+    <div class="row"><button class="primary" id="parentClose">ปิด</button></div>
+  </div>
+</div>
+
 <div class="overlay" id="recBox">
   <div class="panel wide">
-    <h2>🎙️ อัดเสียงเอง (สำหรับผู้ปกครอง)</h2>
-    <p style="color:var(--muted);margin:0">
-      เสียงคอมพิวเตอร์ออกเสียงทีละหน่วยได้ไม่ชัด ผู้ปกครองอัดเสียงจริงแทนได้ กด ⏺ แล้วพูดตามคำอ่านไทย กดอีกครั้งเพื่อหยุด
-      เสียงที่อัดจะถูกใช้ตอน "สะกดทีละเสียง" และในโซนเสียงตัวอักษร (เก็บไว้ในเครื่องนี้เท่านั้น)
-    </p>
+    <h2>🎙️ อัดเสียงเอง</h2>
+    <p style="color:var(--muted);margin:0">กด ⏺ แล้วพูดตามคำอ่าน (ยาวสุด 3 วินาที) เสียงที่อัดจะใช้แทนเสียงคอมพิวเตอร์ในเกม เก็บไว้ในเครื่องนี้เท่านั้น
+      แนะนำให้อัดตัวควบกล้ำ (st, bl, tr …) เป็นเสียงเดียว และอัดเสียงท้ายโดยไม่มี "อะ"</p>
     <div class="reclist" id="recList"></div>
     <div class="row"><button class="primary" id="recClose">เสร็จแล้ว</button></div>
   </div>
 </div>
 
+<div class="overlay" id="tutBox">
+  <div class="panel tut">
+    <div class="dotsnav" id="tutDots"></div>
+    <div class="step" id="tutIcon"></div>
+    <p id="tutText"></p>
+    <button class="primary" id="tutNext">ต่อไป →</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
 <script>
 /* =========================================================
-   SOUND DATA
-   ========================================================= */
-// เสียงพยัญชนะ: คำอ่านไทย + ข้อความให้เสียงคอมพิวเตอร์อ่าน (ใกล้เคียง)
-const CONS = {
-  b:["เบอะ","buh"], c:["เคอะ","kuh"], d:["เดอะ","duh"], f:["เฟอะ","fuh"], g:["เกอะ","guh"], h:["เฮอะ","huh"],
-  j:["เจอะ","juh"], k:["เคอะ","kuh"], l:["เลอะ","luh"], m:["เมอะ","muh"], n:["เนอะ","nuh"], p:["เพอะ","puh"],
-  q:["เควอะ","kwuh"], r:["เรอะ","ruh"], s:["เซอะ","suh"], t:["เทอะ","tuh"], v:["เฟวอะ","vuh"], w:["เวอะ","wuh"],
-  x:["คซ","ks"], y:["เยอะ","yuh"], z:["เซอะ","zuh"],
-  sh:["ชู่ว","shh"], ch:["เชอะ","chuh"], th:["เธอะ","thuh"], wh:["เวอะ","wuh"], ck:["เคอะ","kuh"]
-};
-const SHORT = {a:"แอะ", e:"เอะ", i:"อิ", o:"เอาะ", u:"อะ"};
-const LONG  = {a:"เอ", e:"อี", i:"ไอ", o:"โอ", u:"ยู"};
-const TEAM  = {ai:"เอ", ay:"เอ", ee:"อี", ea:"อี", igh:"ไอ", oa:"โอ", oo:"อู", ue:"อู", ow:"อาว", oy:"ออย", oi:"ออย",
-               ar:"อาร์", or:"ออร์", ir:"เออร์", ur:"เออร์", er:"เออร์"};
-// คำตัวอย่างของแต่ละตัวอักษร
-const KEYWORD = {a:["apple","🍎"],b:["ball","⚽"],c:["cat","🐱"],d:["dog","🐶"],e:["egg","🥚"],f:["fish","🐟"],g:["goat","🐐"],
-  h:["hat","🎩"],i:["insect","🐜"],j:["jam","🍯"],k:["kite","🪁"],l:["lion","🦁"],m:["moon","🌙"],n:["nest","🪺"],o:["octopus","🐙"],
-  p:["pig","🐷"],q:["queen","👸"],r:["rabbit","🐰"],s:["sun","☀️"],t:["tiger","🐯"],u:["umbrella","☂️"],v:["van","🚐"],w:["web","🕸️"],
-  x:["box","📦"],y:["yo-yo","🪀"],z:["zebra","🦓"]};
-
-/* =========================================================
-   LEVELS — 4 โซน, แต่ละด่านเป็น "บันไดคำ" เปลี่ยนเสียงทีละนิด
-   ========================================================= */
-const ZONES = [
-  { name:"เสียงตัวอักษร A–Z", desc:"ฟังเสียงแล้วแตะตัวอักษรที่ถูก จากนั้นอ่านคำตัวอย่าง", levels:[
-    { name:"A ถึง I", focus:"ฟังแล้วแตะ", tip:"ฟังเสียง แล้วแตะตัวที่ออกเสียงแบบนั้น", mode:"tap", letters:"abcdefghi" },
-    { name:"J ถึง R", focus:"ฟังแล้วแตะ", tip:"ฟังเสียง แล้วแตะตัวที่ออกเสียงแบบนั้น", mode:"tap", letters:"jklmnopqr" },
-    { name:"S ถึง Z", focus:"ฟังแล้วแตะ", tip:"ฟังเสียง แล้วแตะตัวที่ออกเสียงแบบนั้น", mode:"tap", letters:"stuvwxyz" },
-    { name:"คำตัวอย่าง", focus:"อ่านคำที่ขึ้นต้นด้วยแต่ละเสียง", tip:"ดูตัวแรก แล้วอ่านทั้งคำ", hints:false, showPic:true,
-      words:["ball","cat","dog","fish","hat","jam","kite","moon","pig","sun","van","web"] },
-  ]},
-  { name:"สระเสียงสั้น", desc:"a แอะ · e เอะ · i อิ · o เอาะ · u อะ — ครอบครัวคำ -ab -at -en -ig -op -ug", levels:[
-    { name:"สระ a (แอะ)", focus:"-ab -an -ap -at -ag -ad -am", tip:"a สั้น ออกเสียง 'แอะ'", words:["cab","can","cap","cat","bat","bag","bad","dad","dam","jam"] },
-    { name:"สระ e (เอะ)", focus:"-ed -eg -en -et", tip:"e สั้น ออกเสียง 'เอะ'", words:["bed","red","led","leg","peg","pen","hen","ten","net","wet"] },
-    { name:"สระ i (อิ)", focus:"-ig -in -ip -id -it", tip:"i สั้น ออกเสียง 'อิ'", words:["big","pig","pin","tin","tip","lip","lid","kid","kit","sit"] },
-    { name:"สระ o (เอาะ)", focus:"-ob -og -ot -op", tip:"o สั้น ออกเสียง 'เอาะ'", words:["job","jog","dog","log","lot","hot","hop","top","mop","pop"] },
-    { name:"สระ u (อะ)", focus:"-ut -ub -ug -un -um", tip:"u สั้น ออกเสียง 'อะ'", words:["cut","cub","rub","rug","bug","bun","sun","sum","gum","hum"] },
-    { name:"สระสั้นรวมมิตร", focus:"เปลี่ยนเฉพาะสระ", tip:"ดูตัวสีส้ม สระเปลี่ยน เสียงก็เปลี่ยน", words:["cat","cot","cut","hut","hit","hat","bat","bet","bit","but","bug","big","bag","beg"] },
-  ]},
-  { name:"ควบกล้ำ & 2 ตัว 1 เสียง", desc:"bl cl fl gl pl · br cr dr fr gr pr tr · sc sk sl sm sn sp st sw · sh ch th wh ck", levels:[
-    { name:"sh · ch · th · wh · ck", focus:"2 ตัวอักษร 1 เสียง", tip:"sh ชู่ว · ch เชอะ · th เธอะ · wh เวอะ · ck เคอะ", words:["ship","shop","chop","chip","chin","thin","then","when","whip","kick","duck","neck"] },
-    { name:"ควบ l", focus:"bl · cl · fl · gl · pl", tip:"พูดสองเสียงติดกันเร็วๆ เช่น เฟอะ+เลอะ = fl", words:["lip","clip","flip","flap","clap","clam","plan","plum","glum","glad","black","block","clock"] },
-    { name:"ควบ r", focus:"br · cr · dr · fr · gr · pr · tr", tip:"พยัญชนะ + เรอะ เช่น เคอะ+เรอะ = cr", words:["rib","crib","crab","grab","grin","grip","trip","trap","drop","prop","frog","brick"] },
-    { name:"ควบ s", focus:"sk · sl · sm · sn · sp · st · sw", tip:"เริ่มด้วย 'ซ' แล้วต่อเสียงถัดไป", words:["nap","snap","snip","skip","skin","spin","spit","slip","slim","swim","stop","spot","smell"] },
-  ]},
-  { name:"สระเสียงยาว", desc:"Magic e · ai ay · ee ea · igh · oa · oo ue · ow oy oi · ar or ir ur", levels:[
-    { name:"เสียง เอ", focus:"a_e · ai · ay", tip:"e ท้ายคำเงียบ แต่ทำให้ a ออกเสียง 'เอ'", words:["cap","cape","tape","tale","tail","rail","rain","main","make","cake","game","day","play"] },
-    { name:"เสียง อี", focus:"ee · ea", tip:"ee และ ea ออกเสียง 'อี' ยาวๆ", words:["bee","see","seed","feed","feel","peel","peek","week","weak","beak","beat","seat"] },
-    { name:"เสียง ไอ", focus:"i_e · igh", tip:"i_e และ igh ออกเสียง 'ไอ'", words:["pin","pine","line","lime","time","tile","mile","mice","rice","night","light","right"] },
-    { name:"เสียง โอ", focus:"o_e · oa · old", tip:"o_e, oa และ -old ออกเสียง 'โอ'", words:["hop","hope","rope","rose","nose","note","boat","goat","road","toad","cold","gold"] },
-    { name:"เสียง อู / อุ", focus:"oo · ue · ook", tip:"oo ส่วนใหญ่ออกเสียง 'อู' แต่ -ook ออกเสียง 'อุ'", words:["moon","noon","soon","spoon","pool","cool","food","boot","blue","glue","book","look","cook"] },
-    { name:"อาว · ออย", focus:"ow · oy · oi", tip:"ow ในคำนี้ออกเสียง 'อาว' · oy/oi ออกเสียง 'ออย'", words:["cow","how","now","town","down","clown","boy","toy","joy","oil","coin","boil"] },
-    { name:"สระ + r", focus:"ar · ir · ur · or", tip:"r ทำให้เสียงสระเปลี่ยนไป", words:["car","star","start","stir","bird","burn","turn","torn","corn","horn"] },
-  ]},
-];
-// รายการด่านแบบแบน พร้อมรหัส z-l
-const ALL = []; ZONES.forEach((Z,zi)=>Z.levels.forEach((L,li)=>ALL.push(Object.assign(L,{zi,li,id:`${zi}-${li}`}))));
-
-const PICS = {cab:"🚕",can:"🥫",cap:"🧢",cat:"🐱",bat:"🦇",bag:"👜",bad:"😈",dad:"👨",dam:"🦫",jam:"🍯",bed:"🛏️",red:"🔴",led:"💡",leg:"🦵",peg:"📎",pen:"🖊️",hen:"🐔",ten:"🔟",net:"🥅",wet:"💦",
-  big:"🐘",pig:"🐷",pin:"📌",tin:"🥫",tip:"💡",lip:"👄",lid:"🫙",kid:"🧒",kit:"🧰",sit:"🪑",job:"👷",jog:"🏃",dog:"🐶",log:"🪵",lot:"🔢",hot:"🔥",hop:"🐇",top:"🔝",mop:"🧹",pop:"🎈",
-  cut:"✂️",cub:"🐻",rub:"🧽",rug:"🧶",bug:"🐛",bun:"🍞",sun:"☀️",sum:"➕",gum:"🍬",hum:"🎵",cot:"🛏️",hut:"🛖",hit:"🏏",hat:"🎩",bet:"🤝",bit:"🧩",but:"👉",beg:"🙏",
-  ship:"🚢",shop:"🏪",chop:"🪓",chip:"🍟",chin:"🧔",thin:"🥢",then:"⏭️",when:"⏰",whip:"🍦",kick:"🦵",duck:"🦆",neck:"🦒",clip:"📎",flip:"🤸",flap:"🦅",clap:"👏",clam:"🦪",plan:"🗺️",plum:"🍑",glum:"😔",glad:"😊",black:"⚫",block:"🧱",clock:"⏰",
-  rib:"🍖",crib:"🛏️",crab:"🦀",grab:"🤲",grin:"😁",grip:"✊",trip:"🧳",trap:"🪤",drop:"💧",prop:"🎭",frog:"🐸",brick:"🧱",nap:"😴",snap:"🫰",snip:"✂️",skip:"⏭️",skin:"🖐️",spin:"🌀",spit:"💦",slip:"🍌",slim:"🥒",swim:"🏊",stop:"🛑",spot:"🔴",smell:"👃",
-  cape:"🦸",tape:"📼",tale:"📖",tail:"🐒",rail:"🛤️",rain:"🌧️",main:"⭐",make:"🛠️",cake:"🎂",game:"🎮",day:"🌞",play:"🎲",bee:"🐝",see:"👀",seed:"🌱",feed:"🍼",feel:"🤗",peel:"🍌",peek:"🙈",week:"📅",weak:"😩",beak:"🐦",beat:"🥁",seat:"💺",
-  pine:"🌲",line:"➖",lime:"🍋",time:"⏰",tile:"🔲",mile:"🛣️",mice:"🐭",rice:"🍚",night:"🌙",light:"💡",right:"👉",hope:"🌈",rope:"🪢",rose:"🌹",nose:"👃",note:"🎵",boat:"⛵",goat:"🐐",road:"🛣️",toad:"🐸",cold:"🥶",gold:"🥇",
-  moon:"🌙",noon:"🕛",soon:"⏳",spoon:"🥄",pool:"🏊",cool:"😎",food:"🍱",boot:"👢",blue:"🔵",glue:"🧴",book:"📖",look:"👀",cook:"👩‍🍳",cow:"🐮",how:"❓",now:"⏱️",town:"🏘️",down:"⬇️",clown:"🤡",boy:"👦",toy:"🧸",joy:"🥳",oil:"🛢️",coin:"🪙",boil:"♨️",
-  car:"🚗",star:"⭐",start:"🏁",stir:"🥣",bird:"🐦",burn:"🔥",turn:"↩️",torn:"👖",corn:"🌽",horn:"📯",ball:"⚽",fish:"🐟",kite:"🪁",van:"🚐",web:"🕸️"};
-
-// คำพ้องเสียง/ที่ระบบมักสะกดต่าง ให้นับว่าถูก
-const ALIASES = {cat:["kat"],cot:["caught"],kit:["kitt"],red:["read"],led:["lead"],sun:["son"],wet:["whet"],dam:["damn"],jam:["jamb"],sum:["some"],
-  plum:["plumb"],tale:["tail"],tail:["tale"],main:["mane","maine"],bee:["be","b"],see:["sea","c"],week:["weak"],weak:["week"],peek:["peak","pique"],
-  beat:["beet"],peel:["peal"],night:["knight"],right:["write","rite"],time:["thyme"],rose:["rows"],nose:["knows"],road:["rode","rowed"],toad:["towed","toed"],
-  blue:["blew"],boy:["buoy"],burn:["bern"],bird:["burd"],stir:["ster"],hop:["hopp"],hut:["hutt"],but:["butt"],ten:["10"],now:["know"],flu:["flew"],dad:["dead"]};
-
-const HATS = [
-  {ic:"🧢",nm:"หมวกแก๊ป",price:50},{ic:"🎀",nm:"โบว์ชมพู",price:80},{ic:"🎩",nm:"หมวกนักมายากล",price:120},{ic:"🌸",nm:"ดอกไม้",price:150},
-  {ic:"🕶️",nm:"แว่นเท่ๆ",price:200},{ic:"🎓",nm:"หมวกบัณฑิต",price:300},{ic:"⛑️",nm:"หมวกกู้ภัย",price:350},{ic:"👑",nm:"มงกุฎ",price:500}];
-
-const EN_PRAISE = ["Great job!","Awesome!","You did it!","Super!","Yay!","Well done!","Amazing!"];
-const PRAISE = ["เก่งมาก!","Great job!","สุดยอด!","Yes! ถูกต้อง","ว้าว อ่านเก่ง!","Super!"];
-const RETRY  = ["เกือบแล้ว! ลองอีกทีนะ","ลองกด 🐢 สะกดทีละเสียงดูนะ","ใกล้แล้ว ดูตัวสีแดงดีๆ","ไม่เป็นไร ลองใหม่!"];
-
-/* =========================================================
-   STATE
+   STATE & STORAGE
    ========================================================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -410,52 +440,99 @@ const store = {
   get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch{ return d } },
   set(k,v){ localStorage.setItem(k, JSON.stringify(v)) }
 };
-let progress = store.get("hoppy2-progress", {});              // {levelId: stars}
-let wallet   = store.get("hoppy2-wallet", {coins:0, owned:[], hat:""});
-let settings = Object.assign({auto:true, lenient:false, hints:true}, store.get("hoppy-settings", {}));
-const S = { L:null, idx:0, items:[], misses:0, totalMiss:0, streak:0, earned:0, listening:false, rec:null, locked:false, prevTiles:null, busy:false };
+let progress = store.get("hoppy3-progress", {});
+let wallet   = Object.assign({coins:0, owned:[], hat:"", face:"", pond:[]}, store.get("hoppy3-wallet", {}));
+let settings = Object.assign({auto:false, lenient:true, hints:"auto", thai:true, brk:15, noMic:false, unlock:false, tut:false},
+                             store.get("hoppy3-settings", {}));
+let stickers = new Set(store.get("hoppy3-stickers", []));
+let missed   = store.get("hoppy3-missed", {});      // word -> count
+let soundMiss= store.get("hoppy3-soundmiss", {});   // grapheme -> count
+let trophies = store.get("hoppy3-trophies", {});    // zone index -> true
+let daily    = store.get("hoppy3-daily", {date:"", words:0, chest:false});
+const saveSettings = () => store.set("hoppy3-settings", settings);
+const S = { L:null, idx:0, items:[], misses:0, totalMiss:0, skips:0, streak:0, earned:0, listening:false, rec:null,
+            locked:false, prevTiles:null, busy:false, token:0, attempted:false, golden:new Set(), requeued:new Set(),
+            playStart:0, bankIdx:0 };
+
+/* timers that die when the level changes (fixes "back" finishing the level) */
+function later(fn, ms){ const t=S.token; return setTimeout(()=>{ if(t===S.token) fn(); }, ms); }
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const pickOne = a => a[Math.floor(Math.random()*a.length)];
+function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 /* =========================================================
-   PHONICS: แยกคำเป็นหน่วยเสียง + คำอ่านไทย
+   LEVEL LIST
    ========================================================= */
-const DIGRAPHS = ["sh","ch","th","ck","wh"];
-const TEAMS2 = ["ai","ay","ee","ea","oa","oo","ue","ow","oy","oi","ar","ir","ur","or","er"];
+const ALL = [];
+ZONES.forEach((Z,zi)=>Z.levels.forEach((L,li)=>ALL.push(Object.assign(L,{zi,li,id:`${zi}-${li}`}))));
+const zoneReadWords = zi => [...new Set(ZONES[zi].levels.filter(l=>l.mode==="read" && l.words && !l.boss && !l.phrase && !l.tricky).flatMap(l=>l.words))];
+
+/* =========================================================
+   PHONICS: split a word into sound tiles + Thai hints
+   ========================================================= */
+const DIGRAPHS = ["sh","ch","th","ck","wh","ng","qu","ph"];
+const DOUBLES  = ["ll","ss","ff","zz"];
+const TEAMS2   = ["ai","ay","ee","ea","oa","oe","oo","ue","ew","ie","ow","ou","oy","oi","ar","ir","ur","or","er","aw"];
+const isVowelTile = t => ["v","long","team"].includes(t.k);
 function graphemes(word){
   const out=[]; let i=0;
   while(i<word.length){
     const three=word.slice(i,i+3), two=word.slice(i,i+2);
     if(three==="igh"){ out.push({g:three,k:"team"}); i+=3; }
     else if(DIGRAPHS.includes(two)){ out.push({g:two,k:"dg"}); i+=2; }
-    else if(TEAMS2.includes(two)){ out.push({g:two,k:"team"}); i+=2; }
+    else if(DOUBLES.includes(two)){ out.push({g:two,k:""}); i+=2; }
+    else if(TEAMS2.includes(two) && !(two==="ie" && i===0)){ out.push({g:two,k:"team"}); i+=2; }
     else { const c=word[i]; out.push({g:c,k:/[aeiou]/.test(c)?"v":""}); i++; }
   }
   const n=out.length;
-  // magic e: …V C e  → สระเสียงยาว + e เงียบ
-  if(n>=3 && out[n-1].g==="e" && out[n-3].k==="v" && out[n-2].k===""){ out[n-1].k="silent"; out[n-3].k="long"; }
-  // -old (cold, gold) → o เสียงยาว
-  if(word.endsWith("old")) out[n-3].k="long";
-  // คำอ่านไทย
+  // magic e: …V C e  → long vowel + silent e
+  if(n>=3 && out[n-1].g==="e" && out[n-3].k==="v" && (out[n-2].k===""||out[n-2].k==="dg")){ out[n-1].k="silent"; out[n-3].k="long"; }
+  // final e after a consonant in a word that already has a vowel (house, mouse) → silent
+  else if(n>=3 && out[n-1].g==="e" && out[n-1].k==="v" && !isVowelTile(out[n-2]) && out.slice(0,n-2).some(isVowelTile)) out[n-1].k="silent";
+  // one vowel at the very end (no, go, he) → long
+  if(n>=2 && n<=3 && out[n-1].k==="v" && out.filter(isVowelTile).length===1) out[n-1].k="long";
+  if(/[^aeiou]y$/.test(word) && n>=2 && !out.some(isVowelTile)){ out[n-1].k="team"; out[n-1].g="y"; out[n-1].yi=true; }
+  if(/old$|ild$|ind$/.test(word)) out[n-3].k="long";
+  // Thai hints
+  const firstV = out.findIndex(isVowelTile), lastV = out.length-1-[...out].reverse().findIndex(isVowelTile);
   out.forEach((t,k)=>{
-    if(t.k==="silent") t.th="เงียบ";
-    else if(t.k==="long") t.th=LONG[t.g];
-    else if(t.k==="v") t.th=SHORT[t.g];
-    else if(t.k==="team") t.th = (t.g==="oo" && out[k+1]?.g==="k") ? "อุ" : TEAM[t.g];
-    else t.th = CONS[t.g]?.[0] || "";
+    t.pos = firstV<0 || k<firstV ? "onset" : k>lastV ? "final" : "mid";
+    if(t.k==="silent"){ t.th="เงียบ"; return; }
+    if(t.k==="long"){ t.th=LONG[t.g]; return; }
+    if(t.k==="v"){ t.th=SHORT[t.g]; return; }
+    if(t.k==="team"){
+      let key=t.g;
+      if(t.yi) key="y_long";
+      else if(t.g==="ow" && OW_LONG.includes(word)) key="ow_long";
+      else if(t.g==="oo" && (out[k+1]?.g==="k" || OO_SHORT.includes(word))) key="oo_short";
+      t.th=TEAM[key]||""; return;
+    }
+    let key = DOUBLES.includes(t.g) ? t.g[0] : t.g;
+    if(t.g==="th" && TH_VOICED.includes(word)) key="thv";
+    if(t.g==="c" && /[eiy]/.test(word[wordIndex(out,k)+1]||"")) key="c_soft";
+    if(t.g==="s" && t.pos!=="onset" && ((out[k+1]?.k==="silent" && out[k-1]?.k==="long") || (k===out.length-1 && /[bdglmnvraeiouwy]/.test(word[wordIndex(out,k)-1]||"")) )) key="s_z";
+    if(t.g==="n" && out[k+1]?.g==="k") key="ng";
+    const tbl = t.pos==="final" ? FINAL : ONSET;
+    const e = tbl[key] || ONSET[key] || {};
+    t.th = e.th || ""; t.cue = e.cue || ""; t.key = key;
   });
   return out;
 }
+function wordIndex(tiles,k){ let p=0; for(let i=0;i<k;i++) p+=tiles[i].g.length; return p; }
 function changedRange(prev, cur){
   if(!prev) return null;
   let p=0; while(p<prev.length && p<cur.length && prev[p].g===cur[p].g) p++;
   let s=0; while(s<prev.length-p && s<cur.length-p && prev[prev.length-1-s].g===cur[cur.length-1-s].g) s++;
   return [p, cur.length-s];
 }
-const isVowelTile = t => ["v","long","team"].includes(t.k);
+const tileTTS = t => (t.pos==="final" ? (FINAL[t.key]?.tts) : null) || ONSET[t.key||t.g]?.tts || ONSET[t.g]?.tts;
 
 /* =========================================================
    MATCHING
    ========================================================= */
-function norm(t){ return t.toLowerCase().replace(/[^a-z0-9@ ]/g," ").replace(/\s+/g," ").trim(); }
+const NUMWORDS = {"1":"one","2":"two","3":"three","4":"four","5":"five","6":"six","7":"seven","8":"eight","9":"nine","10":"ten"};
+function norm(t){ return t.toLowerCase().replace(/[^a-z0-9' ]/g," ").replace(/\b\d+\b/g,d=>NUMWORDS[d]||d).replace(/'/g,"").replace(/\s+/g," ").trim(); }
 function lev(a,b){
   const d=Array.from({length:a.length+1},(_,i)=>[i]);
   for(let j=1;j<=b.length;j++) d[0][j]=j;
@@ -463,75 +540,103 @@ function lev(a,b){
     d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
   return d[a.length][b.length];
 }
+const vowelsOf = w => w.replace(/[^aeiouy]/g,"");
+// lenient = one consonant may differ, vowels must be identical; never in minimal-pair levels
+function lenientOK(w, target){
+  if(!settings.lenient || S.L?.strict) return false;
+  if(w.length!==target.length || lev(w,target)!==1) return false;
+  if(vowelsOf(w)!==vowelsOf(target)) return false;
+  return w[w.length-1]===target[target.length-1];       // keep final sounds strict
+}
 function matches(alts, target){
-  const ok=[target, ...(ALIASES[target]||[])];
+  if(target.includes(" ")){
+    const need = target.split(" ").filter(w=>!["a","the","an"].includes(w));
+    const okw = (w,t) => w===t.toLowerCase() || (ALIASES[t]||[]).includes(w);
+    return alts.some(a=>{ const ws=norm(a).split(" "); let i=0; for(const w of ws){ if(okw(w,need[i])) i++; if(i===need.length) return true; } return false; });
+  }
+  const ok=[target.toLowerCase(), ...(ALIASES[target]||[])];
+  target=target.toLowerCase();
   for(const alt of alts){
     const n=norm(alt), ws=n.split(" ");
     if(ws.some(w=>ok.includes(w))) return true;
     if(n.replace(/ /g,"")===target) return true;
-    if(settings.lenient && ws.some(w=>w.length>=2 && lev(w,target)<=1)) return true;
+    if(ws.some(w=>lenientOK(w,target))) return true;
   }
   return false;
 }
 function closestWord(alts, target){
   let best=null, bd=99;
   for(const alt of alts) for(const w of norm(alt).split(" ")){ if(!w) continue; const d=lev(w,target); if(d<bd){bd=d;best=w;} }
-  return best;
+  return bd<=Math.max(2,Math.ceil(target.length/2)) ? best : null;
+}
+// what sound went wrong → tiles to look at + a targeted tip (never shows the heard word)
+function diagnose(target, heard){
+  const T=graphemes(target);
+  if(!heard) return {idx:[], msg:null};
+  const H=graphemes(heard), r=changedRange(H,T);
+  let idx=[]; for(let i=r[0];i<r[1];i++) idx.push(i);
+  if(!idx.length) return {idx:[], msg:null};
+  const tiles=idx.map(i=>T[i]);
+  if(T[T.length-1].k==="silent" && idx.includes(T.length-1) && !heard.endsWith("e")){
+    const v=T.find(t=>t.k==="long"); return {idx:[T.indexOf(v),T.length-1], msg:`อย่าลืม magic e นะ ตัว ${v.g} ต้องออกเสียง “${v.th}”`};
+  }
+  if(tiles.every(isVowelTile)) return {idx, msg:`ดูสระในกรอบนะ <b class="en">${tiles.map(t=>t.g).join("")}</b> ออกเสียง “${tiles.map(t=>t.th).join("")}”`};
+  if(heard.length<target.length && tiles.every(t=>t.pos==="final")) return {idx, msg:`อย่าลืมเสียงท้าย <b class="en">${tiles.map(t=>t.g).join("")}</b> นะ ปิดเสียงให้สุด`};
+  const cue=tiles.find(t=>t.cue);
+  if(cue) return {idx, msg:`<b class="en">${cue.g}</b>: ${cue.cue}`};
+  return {idx, msg:null};
 }
 
 /* =========================================================
-   AUDIO: TTS + เสียงที่ผู้ปกครองอัด + เอฟเฟกต์
+   AUDIO: English TTS, Thai TTS, parent recordings, sfx
    ========================================================= */
-let voice=null;
-function pickVoice(){
-  const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
-  voice = vs.find(v=>/samantha|google us|jenny|aria/i.test(v.name)) || vs.find(v=>/en-US/i.test(v.lang)) || vs[0] || null;
+let voiceEN=null, voiceTH=null;
+function pickVoices(){
+  const vs=speechSynthesis.getVoices();
+  const en=vs.filter(v=>/^en[-_]/i.test(v.lang));
+  voiceEN = en.find(v=>/samantha|google us|jenny|aria/i.test(v.name)) || en.find(v=>/en-US/i.test(v.lang)) || en[0] || null;
+  voiceTH = vs.find(v=>/^th/i.test(v.lang)) || null;
 }
-if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
-function say(text, rate=.8){
+if("speechSynthesis" in window){ pickVoices(); speechSynthesis.onvoiceschanged=pickVoices; }
+function speak(text, rate, voice, lang){
   if(!("speechSynthesis" in window)) return Promise.resolve();
   stopListening(); speechSynthesis.cancel();
   return new Promise(res=>{
     const u=new SpeechSynthesisUtterance(text);
-    u.lang="en-US"; u.rate=rate; u.pitch=1.1; if(voice) u.voice=voice;
+    u.lang=lang; u.rate=rate; u.pitch=1.1; if(voice) u.voice=voice;
     let done=false; const fin=()=>{ if(!done){done=true;res();} };
-    u.onend=fin; u.onerror=fin; setTimeout(fin, 2500+text.length*250);
+    u.onend=fin; u.onerror=fin; setTimeout(fin, 2500+text.length*220);
     speechSynthesis.speak(u);
   });
 }
-const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const say = (text, rate=.8) => speak(text, rate, voiceEN, "en-US");
+const sayTH = text => (settings.thai && voiceTH) ? speak(text.replace(/<[^>]+>/g,""), 1, voiceTH, "th-TH") : Promise.resolve();
 
-// IndexedDB สำหรับเสียงที่อัดเอง
-const REC = {};   // key -> objectURL
+const REC = {};
 let db=null;
 function openDB(){
   return new Promise(res=>{
     if(!("indexedDB" in window)) return res(null);
     const r=indexedDB.open("hoppy-voices",1);
     r.onupgradeneeded=()=>r.result.createObjectStore("clips");
-    r.onsuccess=()=>{ db=r.result; res(db); };
-    r.onerror=()=>res(null);
+    r.onsuccess=()=>{ db=r.result; res(db); }; r.onerror=()=>res(null);
   });
 }
 function dbAll(){
   return new Promise(res=>{
     if(!db) return res();
-    const st=db.transaction("clips").objectStore("clips"), req=st.openCursor();
+    const req=db.transaction("clips").objectStore("clips").openCursor();
     req.onsuccess=()=>{ const c=req.result; if(c){ REC[c.key]=URL.createObjectURL(c.value); c.continue(); } else res(); };
     req.onerror=()=>res();
   });
 }
-function dbPut(key, blob){ if(!db) return; db.transaction("clips","readwrite").objectStore("clips").put(blob,key); }
-function dbDel(key){ if(!db) return; db.transaction("clips","readwrite").objectStore("clips").delete(key); }
-function playURL(url){
-  return new Promise(res=>{ const a=new Audio(url); a.onended=res; a.onerror=res; a.play().catch(res); });
-}
-// เล่นเสียงของหน่วยเสียง: ใช้เสียงที่อัดไว้ก่อน ไม่มีก็ใช้คอมพิวเตอร์อ่าน
+const dbPut=(k,b)=>db&&db.transaction("clips","readwrite").objectStore("clips").put(b,k);
+const dbDel=k=>db&&db.transaction("clips","readwrite").objectStore("clips").delete(k);
+const playURL = url => new Promise(res=>{ const a=new Audio(url); a.onended=res; a.onerror=res; a.play().catch(res); });
 async function playUnit(key, ttsText, rate=.75){
   if(REC[key]){ stopListening(); return playURL(REC[key]); }
   if(ttsText) return say(ttsText, rate);
 }
-const unitTTS = g => CONS[g]?.[1];
 
 let actx=null;
 function tones(freqs, dur=.12, type="sine", vol=.18){
@@ -546,331 +651,503 @@ function tones(freqs, dur=.12, type="sine", vol=.18){
     });
   }catch{}
 }
-const sfx = { good:()=>tones([523,659,784],.1), bad:()=>tones([330,247],.16,"triangle",.14),
-  win:()=>tones([523,659,784,1047,784,1047],.11), start:()=>tones([880],.06,"sine",.08), coin:()=>tones([988,1319],.07,"square",.06) };
+const sfx = { good:()=>tones([523,659,784],.1), soft:()=>tones([392,440],.14,"sine",.09),
+  win:()=>tones([523,659,784,1047,784,1047],.11), start:()=>tones([880],.06,"sine",.08), coin:()=>tones([988,1319],.07,"square",.05) };
 
 /* =========================================================
-   COINS & HATS
+   PRESS-AND-HOLD (parent gate)
    ========================================================= */
-function saveWallet(){ store.set("hoppy2-wallet",wallet); refreshWallet(); }
+function holdButton(el, ms, action){
+  let t=null, start=0, raf=0;
+  const stop=()=>{ clearTimeout(t); cancelAnimationFrame(raf); el.style.setProperty("--p","0%"); };
+  const tick=()=>{ el.style.setProperty("--p", Math.min(100,(Date.now()-start)/ms*100)+"%"); raf=requestAnimationFrame(tick); };
+  el.addEventListener("pointerdown",e=>{ e.preventDefault(); start=Date.now(); tick(); t=setTimeout(()=>{ stop(); action(); }, ms); });
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>el.addEventListener(ev,stop));
+  el.addEventListener("contextmenu",e=>e.preventDefault());
+  el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); action(); } });  // keyboard users
+}
+
+/* =========================================================
+   COINS, SHOP, STICKERS, DAILY, TROPHIES
+   ========================================================= */
+function saveWallet(){ store.set("hoppy3-wallet",wallet); refreshWallet(); }
 function refreshWallet(){
-  ["#coinTxt","#coinTxt2","#coinTxt3"].forEach(s=>$(s).textContent=wallet.coins);
+  $$(".coinTxt").forEach(e=>e.textContent=wallet.coins);
   $$(".frogwrap .hat").forEach(h=>h.textContent=wallet.hat||"");
+  $$(".frogwrap .face").forEach(h=>h.textContent=wallet.face||"");
+  $("#decor").textContent=wallet.pond.join("");
 }
 function addCoins(n, anchor){
   wallet.coins+=n; S.earned+=n; saveWallet(); sfx.coin();
-  const r=(anchor||$("#coinTxt2")).getBoundingClientRect();
+  const r=(anchor||document.querySelector("#play .coinTxt")).getBoundingClientRect();
   const f=document.createElement("div"); f.className="float"; f.textContent=`+${n} 🪙`;
   f.style.left=(r.left+r.width/2-30)+"px"; f.style.top=(r.top-10)+"px";
   document.body.appendChild(f); setTimeout(()=>f.remove(),1200);
 }
+let shopTab="hat";
 function renderShop(){
+  const tabs=[["hat","🎩 หมวก"],["face","🕶️ แว่น"],["pond","🪷 แต่งบ่อ"]];
+  $("#shopTabs").innerHTML=""; tabs.forEach(([k,nm])=>{ const b=document.createElement("button"); b.textContent=nm; b.className=shopTab===k?"on":""; b.onclick=()=>{shopTab=k;renderShop();}; $("#shopTabs").appendChild(b); });
   const g=$("#shopGrid"); g.innerHTML="";
-  HATS.forEach(h=>{
-    const own=wallet.owned.includes(h.ic), worn=wallet.hat===h.ic;
+  SHOP.filter(it=>it.slot===shopTab).forEach(it=>{
+    const own=wallet.owned.includes(it.ic+it.slot), worn = it.slot==="pond" ? wallet.pond.includes(it.ic) : wallet[it.slot]===it.ic;
     const d=document.createElement("div"); d.className="item"+(own?" owned":"")+(worn?" worn":"");
-    d.innerHTML=`<div class="ic">${h.ic}</div><div class="nm">${h.nm}</div>`;
+    d.innerHTML=`<div class="ic">${it.ic}</div><div class="nm">${it.nm}</div>`;
     const b=document.createElement("button");
-    b.textContent = worn ? "ถอดออก" : own ? "ใส่" : `🪙 ${h.price}`;
+    b.textContent = worn ? "ถอดออก" : own ? "ใส่" : `🪙 ${it.price}`;
     b.onclick=()=>{
-      if(worn){ wallet.hat=""; }
-      else if(own){ wallet.hat=h.ic; }
-      else if(wallet.coins>=h.price){ wallet.coins-=h.price; wallet.owned.push(h.ic); wallet.hat=h.ic; confetti(30); sfx.win(); }
-      else { b.textContent=`ขาดอีก ${h.price-wallet.coins}`; sfx.bad(); return; }
+      if(!own){
+        if(wallet.coins<it.price){ b.textContent=`เก็บอีก ${it.price-wallet.coins} เหรียญนะ 🐸`; return; }
+        wallet.coins-=it.price; wallet.owned.push(it.ic+it.slot); confetti(30); sfx.win();
+      }
+      if(it.slot==="pond"){ wallet.pond = worn ? wallet.pond.filter(x=>x!==it.ic) : [...wallet.pond,it.ic]; }
+      else wallet[it.slot] = worn ? "" : it.ic;
       saveWallet(); renderShop();
     };
     d.appendChild(b); g.appendChild(d);
   });
 }
+function allStickerWords(){ const s=new Set(); ALL.forEach(L=>(L.words||[]).forEach(w=>{ if(PICS[w]) s.add(w); })); return [...s]; }
+function renderBook(){
+  const all=allStickerWords(), g=$("#bookGrid"); g.innerHTML="";
+  all.forEach(w=>{ const has=stickers.has(w); const d=document.createElement("div"); d.className="sticker"+(has?"":" no"); d.innerHTML=`${has?PICS[w]:"❔"}<small>${has?w:"?"}</small>`; g.appendChild(d); });
+  $("#bookCount").textContent=`${all.filter(w=>stickers.has(w)).length}/${all.length}`;
+}
+function today(){ return new Date().toISOString().slice(0,10); }
+function bumpDaily(){
+  if(daily.date!==today()) daily={date:today(), words:0, chest:false};
+  daily.words++;
+  if(daily.words>=DAILY_GOAL && !daily.chest){
+    daily.chest=true; wallet.coins+=30; saveWallet();
+    later(()=>{ $("#chestMsg").innerHTML="ได้ 🪙 30 เหรียญ<br>พรุ่งนี้มาเปิดหีบใหม่นะ!"; $("#chestBox").classList.add("show"); sfx.win(); confetti(50); }, 1500);
+  }
+  store.set("hoppy3-daily",daily);
+}
+function renderDaily(){
+  if(daily.date!==today()) daily={date:today(), words:0, chest:false};
+  const n=Math.min(daily.words,DAILY_GOAL);
+  $("#dailyTxt").textContent=`${n}/${DAILY_GOAL}`; $("#dailyBar").style.width=(n/DAILY_GOAL*100)+"%";
+  $("#dailySub").textContent = daily.chest ? "เปิดหีบวันนี้แล้ว เก่งมาก! 🎉" : `อ่านครบ ${DAILY_GOAL} คำ เปิดหีบสมบัติ`;
+}
 
 /* =========================================================
    HOME
    ========================================================= */
-function unlocked(L){ return L.li===0 || (progress[`${L.zi}-${L.li-1}`]||0)>0; }
+function zoneOpen(zi){ return settings.unlock || zi===0 || !!trophies[zi-1] || ZONES[zi-1].levels.every(l=>progress[l.id]); }
+function unlocked(L){
+  if(settings.unlock) return true;
+  if(!zoneOpen(L.zi)) return false;
+  return L.li===0 || (progress[`${L.zi}-${L.li-1}`]||0)>0;
+}
+function nextLevel(){ return ALL.find(L=>unlocked(L) && !progress[L.id]) || null; }
 function starText(n){ return "⭐".repeat(n)+"☆".repeat(3-n); }
+function reviewWords(){ return Object.entries(missed).sort((a,b)=>b[1]-a[1]).map(e=>e[0]).filter(w=>ALL.some(L=>(L.words||[]).includes(w))).slice(0,10); }
 function renderHome(){
+  const nxt=nextLevel();
+  $("#playNextTxt").textContent = nxt ? `โซน ${nxt.zi+1} · ${nxt.name}` : "ผ่านครบทุกด่านแล้ว! เล่นซ้ำได้เลย";
+  const rw=reviewWords();
+  $("#reviewCard").classList.toggle("show", rw.length>=3);
+  $("#reviewTxt").textContent=`มี ${rw.length} คำที่เคยพลาด ลองทบทวนกันนะ`;
   const box=$("#zones"); box.innerHTML="";
   ZONES.forEach((Z,zi)=>{
     const sec=document.createElement("div"); sec.className="zone";
-    sec.innerHTML=`<h2><span class="tag">โซน ${zi+1}</span>${Z.name}</h2><p>${Z.desc}</p>`;
+    sec.innerHTML=`<h2><span class="tag">โซน ${zi+1}</span>${Z.name} ${trophies[zi]?"🏆":""} ${zoneOpen(zi)?"":"🔒"}</h2><p>${Z.desc}</p>`;
     const grid=document.createElement("div"); grid.className="levels";
     Z.levels.forEach(L=>{
       const open=unlocked(L), b=document.createElement("button");
-      b.className="lvl"+(open?"":" locked");
-      const sample = L.mode==="tap" ? L.letters.split("").join(" ") : L.words.slice(0,3).join(" → ")+" …";
-      b.innerHTML=`<div class="num">${open?L.li+1:"🔒"}</div>
-        <div class="stars">${progress[L.id]?starText(progress[L.id]):""}</div>
-        <div class="mode">${L.mode==="tap"?"👆 แตะ":"🎤 พูด"}</div>
+      b.className="lvl"+(open?"":" locked")+(L.boss?" boss":"")+(nxt===L?" next":"");
+      const icon = L.boss ? "🐊" : {tap:"👂",flies:"🪰",build:"🧩",read:"🎤"}[L.mode];
+      const sample = L.mode==="tap" ? L.letters.split("").join(" ") : L.boss ? "คำผสมทั้งโซน" : L.pairs ? L.pairs.slice(0,2).map(p=>p.join("/")).join(" · ") : (L.words||[]).slice(0,3).join(" · ")+" …";
+      b.innerHTML=`<div class="num">${open?icon:"🔒"}</div><div class="stars">${progress[L.id]?starText(progress[L.id]):""}</div>
         <h3>${L.name}</h3><div class="focus">${L.focus}</div><div class="sample">${sample}</div>`;
       if(open) b.onclick=()=>startLevel(L);
       grid.appendChild(b);
     });
     sec.appendChild(grid); box.appendChild(sec);
   });
-  $("#optAuto").checked=settings.auto; $("#optLenient").checked=settings.lenient; $("#optHints").checked=settings.hints;
-  refreshWallet();
+  renderDaily(); refreshWallet();
 }
-function show(id){ $$(".screen").forEach(s=>s.classList.toggle("active",s.id===id)); }
-function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function show(id){ $$(".screen").forEach(s=>s.classList.toggle("active",s.id===id)); window.scrollTo(0,0); }
 
 /* =========================================================
    PLAY
    ========================================================= */
-// สุ่มลำดับคำใหม่ แต่ให้คำที่ติดกันยังเสียงใกล้กัน (เลือกคำที่ต่างจากคำก่อนน้อยที่สุด)
 function chainShuffle(words){
   const left=shuffle(words), out=[left.shift()];
   while(left.length){
-    const cur=out[out.length-1];
-    const best=Math.min(...left.map(w=>lev(cur,w)));
-    const cands=left.filter(w=>lev(cur,w)===best);
-    const pick=cands[Math.floor(Math.random()*cands.length)];
+    const cur=out[out.length-1], best=Math.min(...left.map(w=>lev(cur,w)));
+    const pick=pickOne(left.filter(w=>lev(cur,w)===best));
     left.splice(left.indexOf(pick),1); out.push(pick);
   }
   return out;
 }
-const pickOne = a => a[Math.floor(Math.random()*a.length)];
 function startLevel(L, replay=false){
-  stopListening();
-  Object.assign(S,{L, idx:0, misses:0, totalMiss:0, streak:0, earned:0, locked:false, prevTiles:null});
-  // เล่นครั้งแรก = บันไดคำตามลำดับ · เล่นซ้ำ = สุ่มลำดับใหม่ทุกครั้ง
-  S.items = L.mode==="tap" ? shuffle(L.letters.split(""))
-          : (replay || progress[L.id]) ? chainShuffle(L.words) : L.words;
-  // คำทองคำ 1–2 คำต่อด่าน (ไม่ใช่คำแรก)
+  stopListening(); if("speechSynthesis" in window) speechSynthesis.cancel();
+  S.token++;
+  Object.assign(S,{L, idx:0, misses:0, totalMiss:0, skips:0, streak:0, earned:0, locked:false, prevTiles:null, attempted:false, requeued:new Set()});
+  if(!S.playStart) S.playStart=Date.now();
+  if(L.mode==="tap") S.items=shuffle(L.letters.split(""));
+  else if(L.mode==="flies") S.items=shuffle(L.pairs).map(p=>({pair:p, target:pickOne(p)}));
+  else if(L.boss) S.items=shuffle(zoneReadWords(L.zi)).slice(0,10);
+  else if(L.review) S.items=shuffle(L.words);
+  else S.items = (replay || progress[L.id]) ? (L.phrase||L.tricky ? shuffle(L.words) : chainShuffle(L.words)) : [...L.words];
   const nGold = S.items.length>=12 ? 2 : 1;
-  S.golden = new Set(shuffle(S.items.map((_,i)=>i).slice(1)).slice(0,nGold));
-  $("#lvlName").textContent=`โซน ${L.zi+1} · ด่าน ${L.li+1} · ${L.name}`;
-  $("#lvlTip").textContent=L.tip;
-  $("#card").classList.toggle("tapmode", L.mode==="tap");
-  $("#card").classList.toggle("nohints", L.hints===false || !settings.hints);
-  const pads=$("#pads"); pads.innerHTML="";
-  S.items.forEach(()=>{ const p=document.createElement("div"); p.className="pad"; pads.appendChild(p); });
-  const goal=document.createElement("div"); goal.className="pad goal"; pads.appendChild(goal);
+  S.golden = L.review ? new Set() : new Set(shuffle(S.items.map((_,i)=>i).slice(1)).slice(0,nGold));
+  $("#lvlName").textContent = L.review ? "🔁 ทบทวนคำที่เคยพลาด" : `โซน ${L.zi+1} · ${L.name}`;
+  $("#lvlTip").textContent=L.tip||"";
+  $("#card").className="card m-"+(L.mode==="flies"?"flies":L.mode);
+  buildPads();
   updateStreak();
   show("play"); $("#winBox").classList.remove("show"); refreshWallet();
   requestAnimationFrame(()=>{ placeFrog(false); showItem(); });
+  if(L.li===0 || L.boss) sayTH(L.boss ? "ด่านบอส! อ่านคำผสมให้ครบ แล้วรับถ้วยรางวัล" : (L.tip||""));
+}
+function buildPads(){
+  const pads=$("#pads"); pads.innerHTML="";
+  S.items.forEach(()=>{ const p=document.createElement("div"); p.className="pad"; pads.appendChild(p); });
+  const goal=document.createElement("div"); goal.className="pad "+(S.L.boss?"boss":"goal"); if(S.L.boss) goal.textContent="🏆"; pads.appendChild(goal);
 }
 function placeFrog(animate=true){
   const pads=$$(".pad"), pond=$(".pond").getBoundingClientRect();
   const p=pads[Math.min(S.idx,pads.length-1)].getBoundingClientRect();
   const f=$("#frogger");
   f.style.left=(p.left-pond.left+p.width/2)+"px";
-  if(animate){ f.classList.remove("hop"); void f.offsetWidth; f.classList.add("hop"); }
+  if(animate) frogAnim("hop");
   pads.forEach((el,k)=>el.classList.toggle("done",k<S.idx));
 }
 const current = () => S.items[S.idx];
+const currentWord = () => { const c=current(); return typeof c==="object" ? c.target : c; };
+function hintsOn(){
+  if(S.L.hints==="none") return false;
+  if(settings.hints==="always") return true;
+  if(settings.hints==="off") return false;
+  return S.L.li===0 || S.attempted || S.L.review;   // auto: first level of a zone, or after a miss
+}
 function showItem(){
-  S.misses=0; S.locked=false;
+  S.misses=0; S.locked=false; S.attempted=false;
   $("#count").textContent=`${S.idx+1}/${S.items.length}`;
   $("#extra").classList.remove("show");
-  const pic=$("#picture");
   $("#card").classList.toggle("golden", S.golden.has(S.idx));
+  $("#picture").classList.add("hidden");
   if(S.L.mode==="tap") return showTap();
-  const w=current(), tiles=graphemes(w), box=$("#tiles");
-  const range=changedRange(S.prevTiles, tiles);
-  box.innerHTML="";
-  tiles.forEach((t,k)=>{
-    const el=document.createElement("div");
-    el.className="tile en "+t.k+(range && k>=range[0] && k<range[1] ? " new":"");
-    el.innerHTML=`${t.g}<span class="th">${t.th||""}</span>`;
-    el.onclick=()=>tapTile(k);
-    box.appendChild(el);
+  if(S.L.mode==="flies") return showFlies();
+  if(S.L.mode==="build") return showBuild();
+  renderWordTiles();
+  $("#hearBtn").classList.add("hide");          // read first, listen later
+  if(S.L.showPic){ $("#picture").textContent=PICS[currentWord()]||""; $("#picture").classList.remove("hidden"); }
+  const first = S.idx===0;
+  const base = settings.noMic ? "อ่านคำนี้ให้ผู้ใหญ่ฟังนะ 👂" : "กดไมค์ 🎤 แล้วอ่านคำนี้ดังๆ";
+  bubble(first || !S.showedNew ? base : "คำใหม่! ตัวกรอบเหลืองเปลี่ยนเสียงไปแล้ว", "");
+  if(first && S.L.li===0 && !settings.noMic) later(()=>sayTH("กดไมค์ แล้วอ่านคำนี้ดังๆ นะ"), 1800);
+  if(SR && settings.auto && !settings.noMic) later(()=>{ if(!S.locked) listen(); }, 2500);
+}
+function renderWordTiles(){
+  const w=currentWord(), box=$("#tiles");
+  const words = w.split(" ");
+  const tilesAll=[]; box.innerHTML="";
+  words.forEach((part,wi)=>{
+    if(wi>0){ const g=document.createElement("span"); g.className="wgap"; box.appendChild(g); }
+    const trick = S.L.tricky || TRICKY[part]!==undefined && (S.L.phrase);
+    const tiles = trick ? [{g:part,k:"word",th:TRICKY[part]||"",pos:"onset",whole:true}] : graphemes(part);
+    tiles.forEach(t=>{ t.wi=wi; tilesAll.push(t); });
   });
-  S.prevTiles=tiles;
-  if(S.L.showPic){ pic.textContent=PICS[w]||""; pic.classList.remove("hidden"); }
-  else pic.classList.add("hidden");               // ซ่อนรูป ให้อ่านจากตัวอักษรจริงๆ
-  bubble(S.idx===0 ? "กดไมค์ 🎤 แล้วอ่านคำนี้ดังๆ" : "คำใหม่! ตัวกรอบเหลืองเปลี่ยนเสียงไปแล้ว", "");
-  if(SR && settings.auto) setTimeout(()=>{ if(!S.locked && $("#play").classList.contains("active") && S.L.mode!=="tap") listen(); }, 900);
+  const range = (!S.L.phrase && !S.L.tricky) ? changedRange(S.prevTiles, tilesAll) : null;
+  const showNew = range && (range[1]-range[0])<=2 && (range[1]-range[0])>0 && S.prevTiles && Math.abs(S.prevTiles.length-tilesAll.length)<=1;
+  S.showedNew = !!showNew;
+  let gi=0;
+  [...box.childNodes].forEach(n=>n.remove());
+  words.forEach((part,wi)=>{
+    const grp=document.createElement("span"); grp.className="wgrp"; box.appendChild(grp);
+    tilesAll.filter(t=>t.wi===wi).forEach(t=>{
+      const k=gi++;
+      const el=document.createElement("div");
+      el.className="tile en "+t.k+(showNew && k>=range[0] && k<range[1] ? " new":"");
+      el.innerHTML=`${t.g}<span class="th">${t.th||""}</span>`;
+      el.onclick=()=>tapTile(k);
+      grp.appendChild(el);
+    });
+  });
+  S.prevTiles=tilesAll;
+  $("#card").classList.toggle("nohints", !hintsOn());
+  fitTiles(box);
+}
+function fitTiles(box){
+  let fs = Math.min(88, window.innerWidth<520 ? 64 : 88);
+  box.style.fontSize=fs+"px";
+  // each word stays on one line; a phrase may wrap between words
+  const avail = box.parentElement.clientWidth - 8;
+  const width = () => Math.max(...[...box.children].map(c=>c.scrollWidth));
+  while(width()>avail && fs>22){ fs-=4; box.style.fontSize=fs+"px"; }
 }
 function bubble(html, kind){ const b=$("#bubble"); b.className="bubble "+(kind||""); b.innerHTML=html; }
-function markTiles(heard){
+function markTiles(idx, good){
   const tiles=$$("#tiles .tile");
-  tiles.forEach(t=>t.classList.remove("oops","good","new"));
-  if(!heard) return;
-  const target=current(); let pos=0;
-  S.prevTiles.forEach((t,k)=>{
-    const seg=target.slice(pos,pos+t.g.length), hs=heard.slice(pos,pos+t.g.length);
-    if(t.k!=="silent") tiles[k].classList.add(seg===hs?"good":"oops");
-    pos+=t.g.length;
-  });
+  tiles.forEach(t=>t.classList.remove("look","good","new"));
+  if(good){ tiles.forEach(t=>t.classList.add("good")); return; }
+  idx.forEach(i=>tiles[i]?.classList.add("look"));
 }
 function updateStreak(){
   const el=$("#streak");
-  if(S.streak>=2){ el.textContent=`🔥 ติดกัน ${S.streak}`; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show"); }
-  else el.classList.remove("show");
+  if(S.streak>=2){ el.textContent=`🔥 ${S.streak}`; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show"); }
+  else el.classList.remove("show");     // quietly hide, never show the loss
 }
 
-/* ---------- สะกดทีละเสียง: เสียงต้น + ครอบครัวคำ (rime) แล้วรวมเป็นคำ ---------- */
-function lightTiles(idxs){ const els=$$("#tiles .tile"); els.forEach((e,i)=>e.classList.toggle("lit",idxs.includes(i))); }
-async function sayStretched(){
-  if(S.busy) return; S.busy=true;
+/* ---------- sound-out: onset sounds + rime, then the word ---------- */
+function lightTiles(idxs){ $$("#tiles .tile").forEach((e,i)=>e.classList.toggle("lit",idxs.includes(i))); }
+async function sayStretched(withWord){
+  if(S.busy || S.locked) return; S.busy=true;
+  const tok=S.token;
   try{
-    const tiles=S.prevTiles, w=current();
-    const fv=tiles.findIndex(isVowelTile), onsetEnd = fv<0 ? tiles.length : fv;
-    for(let i=0;i<onsetEnd;i++){ lightTiles([i]); await playUnit(tiles[i].g, unitTTS(tiles[i].g)); await sleep(180); }
+    const w=currentWord();
+    if(w.includes(" ") || S.L.tricky){ for(const part of w.split(" ")){ await say(part,.6); await sleep(250); if(tok!==S.token) return; } return; }
+    const tiles=S.prevTiles, fv=tiles.findIndex(isVowelTile), onsetEnd = fv<0 ? tiles.length : fv;
+    const onset=tiles.slice(0,onsetEnd).map(t=>t.g).join("");
+    if(onsetEnd>1 && REC[onset]){ lightTiles([...Array(onsetEnd).keys()]); await playURL(REC[onset]); await sleep(150); }
+    else for(let i=0;i<onsetEnd;i++){ lightTiles([i]); await playUnit(tiles[i].key||tiles[i].g, tileTTS(tiles[i])); await sleep(120); if(tok!==S.token) return; }
     if(fv>=0){
-      const idxs=tiles.map((_,i)=>i).slice(fv);
-      const rime=tiles.slice(fv).map(t=>t.g).join("");
+      const idxs=tiles.map((_,i)=>i).slice(fv), rime=tiles.slice(fv).map(t=>t.g).join("");
       lightTiles(idxs);
-      await playUnit("-"+rime, rime==="ight"?"ite":rime, .7); await sleep(220);
+      await playUnit("-"+rime, RIME_TTS[rime]||rime, .7); await sleep(220);
     }
-    lightTiles(tiles.map((_,i)=>i));
-    await say(w,.65);
-  } finally { lightTiles([]); S.busy=false; }
+    if(withWord!==false && (S.attempted || withWord===true)){ lightTiles(tiles.map((_,i)=>i)); await say(w,.65); }
+  } finally { if(tok===S.token) lightTiles([]); S.busy=false; }
 }
 async function tapTile(k){
-  const t=S.prevTiles[k]; if(!t || t.k==="silent") return;
+  const t=S.prevTiles?.[k]; if(!t || t.k==="silent" || S.locked) return;
+  const el=$$("#tiles .tile")[k]; el.classList.add("peek"); setTimeout(()=>el.classList.remove("peek"),2500);
   lightTiles([k]);
-  bubble(`<span class="heard">${t.g}</span> ออกเสียง “${t.th}”`, "hint");
-  await playUnit(t.g, unitTTS(t.g));
+  bubble(`<span class="heard">${t.g}</span> ${t.th?`ออกเสียง “${t.th}”`:""}${t.cue?` · ${t.cue}`:""}`, "hint");
+  if(t.whole) await say(t.g,.7);
+  else if(isVowelTile(t)) await playUnit(t.g, VOWEL_TTS[t.k==="v"?t.g:t.g+"_"+t.k] || null);
+  else await playUnit(t.key||t.g, tileTTS(t));
   setTimeout(()=>lightTiles([]),300);
 }
 
-/* ---------- ฟังเสียงพูด ---------- */
+/* ---------- listening ---------- */
 function listen(){
-  if(!SR || S.listening || S.locked) return;
+  if(!SR || S.listening || S.locked || settings.noMic) return;
   if("speechSynthesis" in window) speechSynthesis.cancel();
   const r=new SR();
-  r.lang="en-US"; r.interimResults=true; r.maxAlternatives=5; r.continuous=false;
-  let done=false;
+  r.lang="en-US"; r.interimResults=true; r.maxAlternatives=5; r.continuous=true;
+  let done=false, heardAny=false, all=[], quiet=null;
+  const hard=setTimeout(()=>{ try{r.stop()}catch{} }, 9000);
   r.onresult=e=>{
     if(done) return;
-    const res=e.results[e.results.length-1];
-    const alts=[...res].map(a=>a.transcript);
-    if(matches(alts,current())){ done=true; r.abort(); return correct(); }
-    if(res.isFinal){ done=true; return wrong(alts); }
-    bubble(`ได้ยิน… <span class="heard">${escapeHtml(alts[0])}</span>`, "");
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const alts=[...e.results[i]].map(a=>a.transcript);
+      heardAny=true; if(e.results[i].isFinal) all.push(...alts);
+      if(matches(alts,currentWord())){ done=true; clearTimeout(hard); clearTimeout(quiet); try{r.abort()}catch{}; return correct(); }
+    }
+    clearTimeout(quiet); quiet=setTimeout(()=>{ try{r.stop()}catch{} }, 2200);
   };
   r.onerror=e=>{
-    if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+    if(e.error==="audio-capture"){ done=true; setNoMic(true,true); }
+    else if(e.error==="not-allowed"||e.error==="service-not-allowed"){
       done=true;
       navigator.mediaDevices?.enumerateDevices?.().then(ds=>{
         if(!ds.some(d=>d.kind==="audioinput")) setNoMic(true,true);
-        else { bubble("ต้องกด <b>อนุญาต</b> ให้ใช้ไมโครโฟนก่อนนะ หรือเปิด “ไม่ใช้ไมค์” ในหน้าแรก","hint"); $("#extra").classList.add("show"); }
+        else { bubble("ต้องกด <b>อนุญาต</b> ให้ใช้ไมโครโฟนก่อนนะ","hint"); $("#extra").classList.add("show"); }
       }).catch(()=>setNoMic(true,true));
     }
     else if(e.error==="network"){ done=true; bubble("ระบบฟังเสียงต้องต่ออินเทอร์เน็ต ลองใหม่อีกครั้ง","hint"); }
-    else if(e.error==="audio-capture"){ done=true; setNoMic(true, true); }
   };
-  r.onend=()=>{ S.listening=false; setMic(false); if(!done && !S.locked) bubble("ไม่ได้ยินเลย 🙉 กดไมค์แล้วพูดดังๆ อีกทีนะ","hint"); };
+  r.onend=()=>{
+    clearTimeout(hard); clearTimeout(quiet);
+    S.listening=false; setMic(false);
+    if(done || S.locked) return;
+    if(heardAny) wrong(all.length?all:[]);
+    else bubble("หูกบยังไม่ได้ยินเลย 🙉 กดไมค์แล้วพูดดังๆ อีกทีนะ","hint");
+  };
   try{ r.start(); }catch{ return; }
   S.rec=r; S.listening=true; setMic(true); sfx.start();
-  bubble("กำลังฟัง… อ่านได้เลย 👂","");
+  bubble(`กำลังฟัง <span class="dots"><i></i><i></i><i></i></span>`,"");
 }
 function stopListening(){ if(S.rec && S.listening){ try{S.rec.abort()}catch{} } }
-function setMic(on){ $("#micBtn").classList.toggle("on",on); $("#micLabel").textContent=on?"กำลังฟัง…":"กดแล้วพูด"; }
+function setMic(on){ $("#micBtn").classList.toggle("on",on); $("#micLabel").textContent=on?"กำลังฟัง…":"กดแล้วอ่าน"; }
 
-/* ---------- โหมดฟังแล้วแตะ (โซนเสียงตัวอักษร) ---------- */
+/* ---------- letter-sound tap mode ---------- */
 function showTap(){
   const L=S.L, target=current();
-  const pool=shuffle("abcdefghijklmnopqrstuvwxyz".split("").filter(c=>c!==target));
-  const near=shuffle(L.letters.split("").filter(c=>c!==target)).slice(0,2);
-  const opts=shuffle([target, ...near, ...pool.filter(c=>!near.includes(c)).slice(0,3-near.length)]);
+  const bad=[target, ...(CONFUSABLE[target]||[])];
+  const near=shuffle(L.letters.split("").filter(c=>!bad.includes(c))).slice(0,2);
+  const pool=shuffle(ZONE1_LETTERS.filter(c=>!bad.includes(c) && !near.includes(c)));
+  const opts=shuffle([target, ...near, ...pool].slice(0,4));
   const box=$("#choices"); box.innerHTML="";
-  opts.forEach(c=>{
-    const b=document.createElement("button"); b.className="choice"; b.textContent=c;
-    b.onclick=()=>pickLetter(c,b); box.appendChild(b);
-  });
-  $("#picture").classList.add("hidden");
-  bubble("ฟังเสียง แล้วแตะตัวอักษรที่ออกเสียงแบบนี้ 👂","");
-  setTimeout(playLetterPrompt, 500);
+  opts.forEach(c=>{ const b=document.createElement("button"); b.className="choice en"; b.textContent=c; b.onclick=()=>pickLetter(c,b); box.appendChild(b); });
+  bubble("ฟังเสียง แล้วแตะตัวที่ออกเสียงแบบนี้ 👂","");
+  later(playLetterPrompt, 600);
 }
 async function playLetterPrompt(){
   const c=current(); if(S.busy) return; S.busy=true;
   try{
-    // เสียงตัวอักษร (อัดเองหรือคอมพิวเตอร์) แล้วตามด้วยคำตัวอย่าง
-    if(REC[c] || CONS[c]){ await playUnit(c, CONS[c]?.[1]); await sleep(250); }
+    const vowel = "aeiou".includes(c);
+    await playUnit(c, vowel ? VOWEL_TTS[c] : ONSET[c]?.tts); await sleep(300);
     await say(KEYWORD[c][0], .75);
   } finally { S.busy=false; }
 }
+function letterTH(c){ return SHORT[c] || ONSET[c]?.th || ""; }
 function pickLetter(c, btn){
   if(S.locked) return;
-  const target=current();
-  if(c===target){
+  if(c===current()){
     btn.classList.add("right");
-    const th = SHORT[c] || CONS[c][0];
     $("#picture").textContent=KEYWORD[c][1]; $("#picture").classList.remove("hidden");
-    correct(`<span class="heard">${c}</span> = “${th}” · ${KEYWORD[c][0]}`);
+    correct(`<span class="heard">${c}</span> = “${letterTH(c)}” · ${KEYWORD[c][0]}`);
   } else {
     btn.classList.add("wrongpick"); btn.disabled=true;
-    S.misses++; S.totalMiss++; S.streak=0; updateStreak(); sfx.bad(); frogAnim("sad");
-    bubble(`ตัว <span class="heard">${c}</span> ออกเสียง “${SHORT[c]||CONS[c][0]}” ลองฟังอีกทีนะ`,"no");
-    setTimeout(playLetterPrompt, 700);
+    softMiss();
+    bubble(`ตัว <span class="heard">${c}</span> ออกเสียง “${letterTH(c)}” ลองฟังอีกทีนะ`,"soft");
+    later(playLetterPrompt, 700);
   }
 }
 
-/* ---------- ผลลัพธ์ ---------- */
+/* ---------- catch-the-fly listening mode (minimal pairs) ---------- */
+function showFlies(){
+  const it=current();
+  const others=shuffle(S.L.pairs.flat().filter(w=>!it.pair.includes(w))).slice(0,1);
+  const opts=shuffle([...it.pair, ...others]);
+  const box=$("#choices"); box.innerHTML="";
+  opts.forEach(w=>{ const b=document.createElement("button"); b.className="choice en"; b.textContent=w; b.onclick=()=>pickFly(w,b); box.appendChild(b); });
+  bubble("ฟังคำ แล้วจับแมลงวันที่มีคำนั้น 🐸","");
+  later(()=>say(it.target,.75), 600);
+}
+function pickFly(w, btn){
+  if(S.locked) return;
+  const t=current().target;
+  if(w===t){ btn.classList.add("right"); if(PICS[t]){ $("#picture").textContent=PICS[t]; $("#picture").classList.remove("hidden"); } correct(`<span class="heard">“${t}”</span>`); }
+  else { btn.classList.add("wrongpick"); btn.disabled=true; softMiss(); bubble(`นั่นคือ <span class="heard">${w}</span> ลองฟังอีกทีนะ`,"soft"); later(()=>say(t,.7),700); }
+}
+
+/* ---------- build-the-word mode (no mic needed) ---------- */
+function showBuild(){
+  const w=currentWord(), tiles=graphemes(w);
+  S.prevTiles=tiles; S.bankIdx=0;
+  const slots=$("#slots"); slots.innerHTML="";
+  tiles.forEach(()=>{ const s=document.createElement("div"); s.className="slot en"; slots.appendChild(s); });
+  const pool = tiles.some(isVowelTile) ? ["a","e","i","o","u"] : ["b","d","m","s","t"];
+  const used=tiles.map(t=>t.g);
+  const distract=shuffle(pool.filter(g=>!used.includes(g))).slice(0,2);
+  const bank=$("#bank"); bank.innerHTML="";
+  shuffle([...tiles.map(t=>({...t})), ...distract.map(g=>({g,k:/[aeiou]/.test(g)?"v":"",th:""}))]).forEach(t=>{
+    const el=document.createElement("button"); el.className="tile en "+(t.k==="silent"?"":t.k); el.textContent=t.g;
+    el.onclick=()=>placeTile(t,el); bank.appendChild(el);
+  });
+  bubble("ฟังคำ แล้วแตะตัวอักษรเรียงให้ถูก 🧩","");
+  later(()=>say(w,.7), 600);
+}
+function placeTile(t, el){
+  if(S.locked) return;
+  const tiles=S.prevTiles, need=tiles[S.bankIdx];
+  if(t.g===need.g){
+    const slot=$$("#slots .slot")[S.bankIdx]; slot.textContent=t.g; slot.classList.add("filled");
+    el.classList.add("used"); S.bankIdx++;
+    if(!isVowelTile(need)) playUnit(need.key||need.g, tileTTS(need));
+    if(S.bankIdx===tiles.length){ $("#picture").textContent=PICS[currentWord()]||"✨"; $("#picture").classList.remove("hidden"); correct(`<span class="heard">“${currentWord()}”</span>`); }
+  } else {
+    el.classList.remove("nope"); void el.offsetWidth; el.classList.add("nope");
+    softMiss();
+    bubble(`ลองฟังอีกที ตัวต่อไปออกเสียง “${need.th||"?"}”`,"soft");
+  }
+}
+
+/* ---------- results ---------- */
+function softMiss(){ S.misses++; S.totalMiss++; S.streak=0; S.attempted=true; updateStreak(); sfx.soft(); frogAnim("sad"); }
 function correct(extraHtml){
   if(S.locked) return; S.locked=true;
   stopListening();
-  if(S.L.mode!=="tap"){
-    const w=current(); markTiles(w);
-    const pic=$("#picture"); pic.textContent=PICS[w]||"✨"; pic.classList.remove("hidden");
+  const w=currentWord();
+  if(S.L.mode==="read"){
+    markTiles([],true);
+    if(PICS[w]){ $("#picture").textContent=PICS[w]; $("#picture").classList.remove("hidden"); }
     extraHtml = `<span class="heard">“${w}”</span>`;
   }
-  sfx.good(); confetti(16);
-  setTimeout(()=>say(pickOne(EN_PRAISE),1), 350);
-  setTimeout(()=>flyToFrog($("#picture")), 250);
-  // เหรียญ: 10 ต่อคำ, +5 ถ้าถูกตั้งแต่ครั้งแรก, +10 ทุกๆ 3 คำติดกัน, คำทองคำ x2
-  let coins = 10 + (S.misses===0 ? 5 : 0);
+  if(PICS[w] && !stickers.has(w)){ stickers.add(w); store.set("hoppy3-stickers",[...stickers]); extraHtml+=" · 📒 ได้สติกเกอร์ใหม่!"; }
+  if(missed[w]){ if(S.misses===0){ missed[w]--; if(missed[w]<=0) delete missed[w]; } store.set("hoppy3-missed",missed); }
+  sfx.good(); confetti(14);
+  later(()=>say(pickOne(EN_PRAISE),1), 350);
+  later(()=>flyToFrog($("#picture")), 250);
+  let coins = COIN.word + (S.misses===0 ? COIN.first : 0);
   S.streak = S.misses===0 ? S.streak+1 : 0;
   const combo = S.streak>0 && S.streak%3===0;
-  if(combo) coins+=10;
+  if(combo) coins+=COIN.combo;
   const gold = S.golden.has(S.idx);
   if(gold) coins*=2;
   addCoins(coins, $("#picture"));
-  updateStreak();
-  if(gold) showCombo("✨ x2 ทองคำ!");
-  else if(combo) showCombo(`🔥 COMBO x${S.streak}!`);
-  bubble(`✅ ${pickOne(PRAISE)} ${extraHtml||""}${combo?" · 🔥 โบนัสติดกัน!":""}`,"ok");
-  setTimeout(()=>{
-    S.idx++; placeFrog(true);
-    setTimeout(()=> S.idx>=S.items.length ? finish() : showItem(), 650);
-  }, S.L.mode==="tap" ? 1700 : 1300);
+  updateStreak(); bumpDaily();
+  if(gold) showCombo("✨ x2 ทองคำ!"); else if(combo) showCombo(`🔥 ${S.streak} คำติด!`);
+  bubble(`✅ ${pickOne(PRAISE)} ${extraHtml||""}`,"ok");
+  later(advance, S.L.mode==="read" ? 1500 : 1700);
 }
+function advance(){
+  S.idx++; placeFrog(true);
+  later(()=> S.idx>=S.items.length ? finish() : showItem(), 650);
+}
+function wrong(alts){
+  S.misses++; S.totalMiss++; S.streak=0; S.attempted=true; updateStreak();
+  sfx.soft(); frogAnim("sad");
+  const target=currentWord();
+  if(!target.includes(" ")){
+    const heard = alts.length ? closestWord(alts,target) : null;
+    const d = diagnose(target, heard);
+    markTiles(d.idx,false);
+    d.idx.forEach(i=>{ const g=S.prevTiles[i]?.g; if(g) soundMiss[g]=(soundMiss[g]||0)+1; });
+    store.set("hoppy3-soundmiss",soundMiss);
+    var msg = d.msg;
+  }
+  if(S.misses===1){ missed[target]=(missed[target]||0)+1; store.set("hoppy3-missed",missed); }
+  $("#card").classList.toggle("nohints", !hintsOn());
+  $("#hearBtn").classList.remove("hide");
+  const tip = msg || RETRY[Math.min(S.misses-1,RETRY.length-1)];
+  bubble(`🐸 ${tip}${msg && S.misses>1 ? "" : ""}`,"soft");
+  if(S.misses>=2) $("#extra").classList.add("show");
+  if(S.misses===3) later(()=>sayStretched(true),700);
+}
+function skipWord(){
+  if(S.locked) return; S.locked=true;
+  stopListening();
+  S.skips++; S.totalMiss++; S.streak=0; updateStreak();
+  const w=current();
+  if(!S.requeued.has(S.idx) && S.items.length<30){       // try it again at the end, once
+    S.items.push(w); S.requeued.add(S.items.length-1);
+    const p=document.createElement("div"); p.className="pad"; $("#pads").insertBefore(p, $("#pads").lastChild);
+  }
+  bubble("ไว้กลับมาอ่านคำนี้ใหม่ตอนท้ายนะ 🐸","hint");
+  later(advance, 900);
+}
+function finish(){
+  const n=S.items.length;
+  let stars = 1;                                            // finished
+  if(S.skips===0) stars++;                                  // kept trying (no skips)
+  if(S.skips===0 && S.totalMiss<=Math.max(2,Math.floor(n/5))) stars++;
+  const bonus = stars*COIN.star + (S.L.boss?COIN.boss:0);
+  wallet.coins+=bonus; S.earned+=bonus; saveWallet();
+  if(!S.L.review){ progress[S.L.id]=Math.max(progress[S.L.id]||0,stars); store.set("hoppy3-progress",progress); }
+  if(S.L.boss){ trophies[S.L.zi]=true; store.set("hoppy3-trophies",trophies); }
+  sfx.win(); confetti(70);
+  $("#winStars").innerHTML=[0,1,2].map(i=>`<span style="animation-delay:${.2+i*.25}s">${i<stars?"⭐":"☆"}</span>`).join("");
+  $("#winCoins").innerHTML=`ได้เหรียญ 🪙 <b>${S.earned}</b>${S.L.boss?" · 🏆 ได้ถ้วยรางวัลโซนนี้!":""}`;
+  const msg = stars===3?"ตั้งใจอ่านทุกคำเลย เยี่ยมมาก!": stars===2?"ไม่ยอมแพ้เลย เก่งมาก! เล่นอีกรอบคำจะสลับใหม่นะ":"อ่านจนจบด่าน สุดยอด! คำที่ข้ามไว้ลองใหม่ได้ในทบทวน";
+  $("#winMsg").textContent = msg;
+  const next = S.L.review ? null : ALL[ALL.indexOf(S.L)+1];
+  $("#nextBtn").style.display = next && unlocked(next) ? "" : "none";
+  $("#againBtn").style.display = S.L.review ? "none" : "";
+  $("#winTitle").textContent = S.L.boss ? "ชนะบอสแล้ว! 🐊" : next ? "ข้ามบึงสำเร็จ!" : "เก่งมาก!";
+  later(()=>{
+    if(settings.brk && Date.now()-S.playStart > settings.brk*60000){ $("#breakBox").classList.add("show"); return; }
+    $("#winBox").classList.add("show"); sayTH(msg);
+  },500);
+}
+
+/* ---------- effects ---------- */
 function frogAnim(cls){ const f=$("#frogger"); f.classList.remove("hop","gulp","sad"); void f.offsetWidth; f.classList.add(cls); }
-// แมลงวันบินไปให้กบงับ
 function flyToFrog(fromEl){
   const r=fromEl.getBoundingClientRect(), f=document.createElement("div");
   f.className="fly"; f.textContent="🪰";
   f.style.left=(r.left+r.width/2-15)+"px"; f.style.top=(r.top+r.height/2-15)+"px";
   document.body.appendChild(f);
-  setTimeout(()=>{
-    const fr=$("#frogger").getBoundingClientRect();
-    f.style.left=(fr.left+fr.width/2-15)+"px"; f.style.top=(fr.top+8)+"px"; f.style.transform="scale(.4) rotate(360deg)";
-  }, 30);
-  setTimeout(()=>{ f.remove(); frogAnim("gulp"); tones([220,440],.06,"square",.05); }, 760);
+  setTimeout(()=>{ const fr=$("#frogger").getBoundingClientRect(); f.style.left=(fr.left+fr.width/2-15)+"px"; f.style.top=(fr.top+8)+"px"; f.style.transform="scale(.4) rotate(360deg)"; }, 30);
+  setTimeout(()=>{ f.remove(); frogAnim("gulp"); tones([220,440],.06,"square",.04); }, 760);
 }
-function showCombo(text){
-  const c=document.createElement("div"); c.className="combo"; c.textContent=text;
-  document.body.appendChild(c); setTimeout(()=>c.remove(),1350);
-}
-function wrong(alts){
-  S.misses++; S.totalMiss++; S.streak=0; updateStreak();
-  sfx.bad(); frogAnim("sad");
-  const heard=closestWord(alts,current());
-  markTiles(heard);
-  const msg=RETRY[Math.min(S.misses-1,RETRY.length-1)];
-  bubble(heard ? `🤔 ได้ยินว่า <span class="heard">“${escapeHtml(heard)}”</span> — ${msg}` : `🤔 ${msg}`,"no");
-  if(S.misses>=2) $("#extra").classList.add("show");
-  if(S.misses===3) setTimeout(sayStretched,600);   // ครั้งที่ 3 สะกดให้ฟังเป็นตัวอย่าง
-}
-function finish(){
-  const n=S.items.length;
-  const stars = S.totalMiss<=1?3 : S.totalMiss<=Math.ceil(n/2)?2 : 1;
-  const bonus = stars*10;
-  wallet.coins+=bonus; S.earned+=bonus; saveWallet();
-  progress[S.L.id]=Math.max(progress[S.L.id]||0,stars); store.set("hoppy2-progress",progress);
-  sfx.win(); confetti(70);
-  $("#winStars").innerHTML=[0,1,2].map(i=>`<span style="animation-delay:${.2+i*.25}s">${i<stars?"⭐":"☆"}</span>`).join("");
-  $("#winCoins").innerHTML=`ได้เหรียญ 🪙 <b>${S.earned}</b> (รวมโบนัสดาว ${bonus})`;
-  $("#winMsg").textContent = stars===3?"อ่านเก่งสุดๆ แทบไม่ผิดเลย!": stars===2?"เก่งมาก! ลองอีกรอบเพื่อเก็บ 3 ดาวไหม?":"ผ่านแล้ว! ฝึกอีกนิดจะเก่งขึ้นอีก";
-  const next=ALL[ALL.indexOf(S.L)+1];
-  $("#nextBtn").style.display = next ? "" : "none";
-  $("#winTitle").textContent = next ? "ข้ามบึงสำเร็จ!" : "จบทุกด่านแล้ว! 🏆";
-  setTimeout(()=>$("#winBox").classList.add("show"),500);
-}
-
-/* ---------- เอฟเฟกต์ ---------- */
+function showCombo(text){ const c=document.createElement("div"); c.className="combo"; c.textContent=text; document.body.appendChild(c); setTimeout(()=>c.remove(),1350); }
 function confetti(n){
   const colors=["#ffc93c","#ff6b6b","#4fb477","#7a5cff","#1aa3c9","#ff8a3d"];
   for(let i=0;i<n;i++){
@@ -880,21 +1157,39 @@ function confetti(n){
     document.body.appendChild(c); setTimeout(()=>c.remove(),3200);
   }
 }
-function escapeHtml(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 /* =========================================================
-   RECORDER (ผู้ปกครองอัดเสียงเอง)
+   PARENT AREA, REPORT, RECORDER, TUTORIAL
    ========================================================= */
+function renderParent(){
+  const sm=Object.entries(soundMiss).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const mw=Object.entries(missed).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const done=Object.keys(progress).length;
+  $("#report").innerHTML=`<b>รายงาน</b> · ผ่านแล้ว ${done}/${ALL.length} ด่าน · สติกเกอร์ ${stickers.size} · ถ้วย ${Object.keys(trophies).length}<br>
+    เสียงที่พลาดบ่อย: ${sm.length?sm.map(([g,c])=>`<span class="chip">${g} ×${c}</span>`).join(""):"ยังไม่มี"}<br>
+    คำที่ควรทบทวน: ${mw.length?mw.map(([w,c])=>`<span class="chip">${w}</span>`).join(""):"ยังไม่มี"}`;
+  $("#optNoMic").checked=settings.noMic; $("#optNoMic").disabled=!SR;
+  $("#optAuto").checked=settings.auto; $("#optLenient").checked=settings.lenient;
+  $("#optHints").value=settings.hints; $("#optThai").checked=settings.thai;
+  $("#optBreak").value=String(settings.brk); $("#optUnlock").checked=settings.unlock;
+}
+function setNoMic(on, detected=false){
+  settings.noMic=on; saveSettings();
+  $("#micWrap").style.display = on ? "none" : "";
+  $("#judge").style.display = on ? "flex" : "none";
+  if(on && detected && $("#play").classList.contains("active"))
+    bubble("🎙️ ไม่พบไมโครโฟน ให้เด็กอ่านให้ผู้ใหญ่ฟัง แล้วผู้ปกครองกดค้างที่ ✔","hint");
+}
 function recUnits(){
   const groups=[];
-  groups.push(["เสียงพยัญชนะ", "bcdfghjklmnpqrstvwxyz".split("").map(c=>[c,CONS[c][0]])]);
+  groups.push(["เสียงพยัญชนะต้นคำ", Object.keys(ONSET).filter(k=>!k.includes("_")).map(k=>[k, ONSET[k].th + (ONSET[k].cue?` (${ONSET[k].cue})`:"")])]);
   groups.push(["สระเสียงสั้น", Object.entries(SHORT)]);
-  groups.push(["2 ตัว 1 เสียง", ["sh","ch","th","wh","ck"].map(g=>[g,CONS[g][0]])]);
+  groups.push(["ตัวควบกล้ำ (อัดเป็นเสียงเดียว)", BLENDS.map(b=>[b, b])]);
   const rimes=new Map();
-  ALL.filter(L=>L.words).forEach(L=>L.words.forEach(w=>{
+  ALL.filter(L=>L.words && !L.tricky && !L.phrase).forEach(L=>L.words.forEach(w=>{
     const t=graphemes(w), fv=t.findIndex(isVowelTile); if(fv<0) return;
     const r=t.slice(fv).map(x=>x.g).join("");
-    if(!rimes.has(r)) rimes.set(r, t.slice(fv).map(x=>x.k==="silent"?"":x.th).join(""));
+    if(!rimes.has(r)) rimes.set(r, RIME_TH["-"+r] || t.slice(fv).map(x=>x.k==="silent"?"":x.th).join(""));
   }));
   groups.push(["ครอบครัวคำ (ใช้ตอนสะกดทีละเสียง)", [...rimes].sort().map(([r,th])=>["-"+r, th])]);
   return groups;
@@ -908,7 +1203,7 @@ function renderRec(){
       const row=document.createElement("div"); row.className="recrow";
       row.innerHTML=`<span class="u">${key}</span><span class="t">${th}</span><span class="has">${REC[key]?"✓ อัดแล้ว":""}</span>`;
       const play=document.createElement("button"); play.textContent="▶";
-      play.onclick=()=> key.startsWith("-") ? playUnit(key, key.slice(1)==="ight"?"ite":key.slice(1), .7) : playUnit(key, CONS[key]?.[1] || KEYWORD[key]?.[0]);
+      play.onclick=()=> key.startsWith("-") ? playUnit(key, RIME_TTS[key.slice(1)]||key.slice(1), .7) : playUnit(key, ONSET[key]?.tts || VOWEL_TTS[key] || key);
       const rec=document.createElement("button"); rec.className="rec"+(recKey===key?" on":""); rec.textContent=recKey===key?"⏹ หยุด":"⏺ อัด";
       rec.onclick=()=>toggleRecord(key);
       row.append(play, rec);
@@ -922,7 +1217,7 @@ async function toggleRecord(key){
   if(mediaRec) return;
   if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ alert("เบราว์เซอร์นี้อัดเสียงไม่ได้"); return; }
   let stream;
-  try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }catch{ alert("ต้องอนุญาตไมโครโฟนก่อน"); return; }
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }catch{ alert("ไม่พบไมโครโฟน หรือยังไม่ได้อนุญาต"); return; }
   const chunks=[]; mediaRec=new MediaRecorder(stream); recKey=key;
   mediaRec.ondataavailable=e=>chunks.push(e.data);
   mediaRec.onstop=()=>{
@@ -933,61 +1228,77 @@ async function toggleRecord(key){
     mediaRec=null; recKey=null; renderRec();
   };
   mediaRec.start(); renderRec();
-  setTimeout(()=>{ if(mediaRec && recKey===key) mediaRec.stop(); }, 3000);   // ยาวสุด 3 วินาที
+  setTimeout(()=>{ if(mediaRec && recKey===key) mediaRec.stop(); }, 3000);
+}
+const TUT = [
+  ["🔤","ดูตัวอักษรบนจอ ตัวสีส้มคือสระ แตะตัวไหนก็ได้เพื่อฟังเสียง"],
+  ["🎤","กดไมค์แล้วอ่านคำออกเสียงดังๆ (ถ้าไม่มีไมค์ อ่านให้พ่อแม่ฟัง)"],
+  ["🐢","อ่านไม่ออก กดปุ่มเต่า เกมจะสะกดทีละเสียงให้"],
+  ["🐸","อ่านถูก กบได้กระโดด ได้เหรียญไปซื้อหมวกแต่งตัวกบ"],
+];
+let tutStep=0;
+function showTut(){ tutStep=0; renderTut(); $("#tutBox").classList.add("show"); }
+function renderTut(){
+  const [ic,tx]=TUT[tutStep];
+  $("#tutIcon").textContent=ic; $("#tutText").textContent=tx;
+  $("#tutDots").innerHTML=TUT.map((_,i)=>`<i class="${i===tutStep?"on":""}"></i>`).join("");
+  $("#tutNext").textContent = tutStep<TUT.length-1 ? "ต่อไป →" : "เริ่มเล่นเลย!";
+  sayTH(tx);
 }
 
 /* =========================================================
    EVENTS
    ========================================================= */
 $("#micBtn").onclick=()=> S.listening ? stopListening() : listen();
-$("#hearBtn").onclick=()=>say(current(),.8);
-$("#slowBtn").onclick=sayStretched;
-$("#tapPlay").onclick=playLetterPrompt;
-$("#passBtn").onclick=()=>correct();
-$("#skipBtn").onclick=()=>{ S.totalMiss+=1; S.misses++; correct(); };
-$("#judgeYes").onclick=()=>correct();
-$("#judgeNo").onclick=()=>wrong([""]);
-$("#backBtn").onclick=()=>{ stopListening(); S.locked=true; renderHome(); show("home"); };
+$("#hearBtn").onclick=()=>say(currentWord(),.8);
+$("#slowBtn").onclick=()=>sayStretched();
+$("#tapPlay").onclick=()=> S.L.mode==="flies" ? say(current().target,.7) : playLetterPrompt();
+$("#buildPlay").onclick=()=>say(currentWord(),.7);
+holdButton($("#passBtn"), 900, ()=>{ if(!S.locked) correct(); });
+$("#skipBtn").onclick=skipWord;
+holdButton($("#judgeYes"), 700, ()=>{ if(!S.locked) correct(); });
+holdButton($("#judgeNo"), 500, ()=>{ if(!S.locked) wrong([]); });
+$("#backBtn").onclick=()=>{ S.token++; stopListening(); if("speechSynthesis" in window) speechSynthesis.cancel(); S.locked=true; renderHome(); show("home"); };
 $("#againBtn").onclick=()=>startLevel(S.L, true);
 $("#nextBtn").onclick=()=>startLevel(ALL[ALL.indexOf(S.L)+1]);
 $("#homeBtn").onclick=()=>{ $("#winBox").classList.remove("show"); renderHome(); show("home"); };
+$("#playNext").onclick=()=>{ const n=nextLevel(); n ? startLevel(n) : startLevel(ALL[0],true); };
+$("#reviewBtn").onclick=()=>startLevel({name:"ทบทวน", focus:"", tip:"คำที่เคยพลาด ลองอีกครั้งนะ", mode:"read", words:reviewWords(), review:true, zi:0, li:1, id:"review"});
 $("#shopBtn").onclick=()=>{ renderShop(); refreshWallet(); $("#shopBox").classList.add("show"); };
 $("#shopClose").onclick=()=>{ $("#shopBox").classList.remove("show"); refreshWallet(); };
+$("#bookBtn").onclick=()=>{ renderBook(); $("#bookBox").classList.add("show"); };
+$("#bookClose").onclick=()=>$("#bookBox").classList.remove("show");
+$("#chestClose").onclick=()=>{ $("#chestBox").classList.remove("show"); renderDaily(); };
+$("#breakHome").onclick=()=>{ $("#breakBox").classList.remove("show"); S.playStart=0; renderHome(); show("home"); };
+holdButton($("#breakMore"), 1200, ()=>{ $("#breakBox").classList.remove("show"); S.playStart=Date.now(); $("#winBox").classList.add("show"); });
+holdButton($("#parentBtn"), 1500, ()=>{ renderParent(); $("#parentBox").classList.add("show"); });
+$("#parentClose").onclick=()=>{ $("#parentBox").classList.remove("show"); renderHome(); };
 $("#recBtn").onclick=()=>{ renderRec(); $("#recBox").classList.add("show"); };
 $("#recClose").onclick=()=>{ if(mediaRec) mediaRec.stop(); $("#recBox").classList.remove("show"); };
-$("#optAuto").onchange=e=>{ settings.auto=e.target.checked; store.set("hoppy-settings",settings); };
-$("#optLenient").onchange=e=>{ settings.lenient=e.target.checked; store.set("hoppy-settings",settings); };
-$("#optHints").onchange=e=>{ settings.hints=e.target.checked; store.set("hoppy-settings",settings); };
-$("#resetBtn").onclick=()=>{ if(confirm("ล้างดาว เหรียญ และหมวกทั้งหมด? (เสียงที่อัดไว้ยังอยู่)")){ progress={}; wallet={coins:0,owned:[],hat:""}; store.set("hoppy2-progress",progress); saveWallet(); renderHome(); } };
-window.addEventListener("resize",()=>{ if($("#play").classList.contains("active")) placeFrog(false); });
-document.addEventListener("keydown",e=>{ if(e.code==="Space" && $("#play").classList.contains("active") && S.L?.mode!=="tap"){ e.preventDefault(); $("#micBtn").click(); } });
-
-// โหมดไม่ใช้ไมค์: ซ่อนไมค์ แสดงปุ่ม ✔/✖ ให้ผู้ปกครองตัดสิน
-function setNoMic(on, detected=false){
-  settings.noMic=on; store.set("hoppy-settings",settings);
-  $("#optNoMic").checked=on;
-  $("#micWrap").style.display = on ? "none" : "";
-  $("#judge").style.display = on ? "flex" : "none";
-  if(on && detected && $("#play").classList.contains("active"))
-    bubble("🎙️ ไม่พบไมโครโฟนในเครื่องนี้ ให้เด็กอ่านออกเสียง แล้วผู้ปกครองกด ✔ หรือ ✖","hint");
-}
+$("#tutBtn").onclick=showTut;
+$("#tutNext").onclick=()=>{ if(tutStep<TUT.length-1){ tutStep++; renderTut(); } else { $("#tutBox").classList.remove("show"); settings.tut=true; saveSettings(); } };
 $("#optNoMic").onchange=e=>setNoMic(e.target.checked);
-const _listen = listen;
-listen = function(){ if(settings.noMic) return; _listen(); };
+$("#optAuto").onchange=e=>{ settings.auto=e.target.checked; saveSettings(); };
+$("#optLenient").onchange=e=>{ settings.lenient=e.target.checked; saveSettings(); };
+$("#optHints").onchange=e=>{ settings.hints=e.target.value; saveSettings(); };
+$("#optThai").onchange=e=>{ settings.thai=e.target.checked; saveSettings(); };
+$("#optBreak").onchange=e=>{ settings.brk=+e.target.value; saveSettings(); };
+$("#optUnlock").onchange=e=>{ settings.unlock=e.target.checked; saveSettings(); };
+$("#resetBtn").onclick=()=>{ if(confirm("ล้างดาว เหรียญ ของแต่งตัว สติกเกอร์ และรายงานทั้งหมด? (เสียงที่อัดไว้ยังอยู่)")){
+  progress={}; wallet={coins:0,owned:[],hat:"",face:"",pond:[]}; stickers=new Set(); missed={}; soundMiss={}; trophies={}; daily={date:"",words:0,chest:false};
+  ["hoppy3-progress","hoppy3-stickers","hoppy3-missed","hoppy3-soundmiss","hoppy3-trophies","hoppy3-daily"].forEach(k=>localStorage.removeItem(k));
+  saveWallet(); renderParent(); } };
+window.addEventListener("resize",()=>{ if($("#play").classList.contains("active")){ placeFrog(false); if(S.L?.mode==="read") fitTiles($("#tiles")); } });
+document.addEventListener("keydown",e=>{ if(e.code==="Space" && e.target===document.body && $("#play").classList.contains("active") && S.L?.mode==="read" && !settings.noMic){ e.preventDefault(); $("#micBtn").click(); } });
 
-if(!SR){
-  $("#warn").style.display="block";
-  $("#optNoMic").disabled=true;
-  setNoMic(true);
-} else {
+if(!SR){ setNoMic(true); }
+else {
   setNoMic(!!settings.noMic);
-  // ไม่มีอุปกรณ์รับเสียงเลย → เปิดโหมดไม่ใช้ไมค์ให้อัตโนมัติ
-  navigator.mediaDevices?.enumerateDevices?.().then(ds=>{
-    if(!ds.some(d=>d.kind==="audioinput")) setNoMic(true);
-  }).catch(()=>{});
+  navigator.mediaDevices?.enumerateDevices?.().then(ds=>{ if(!ds.some(d=>d.kind==="audioinput")) setNoMic(true); }).catch(()=>{});
 }
 renderHome();
 openDB().then(dbAll);
+if(!settings.tut) setTimeout(showTut, 400);
 </script>
 </body>
 </html>
