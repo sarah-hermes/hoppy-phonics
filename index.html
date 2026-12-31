@@ -76,6 +76,15 @@
   .pad.goal{background:var(--sun)}
   .frogger{position:absolute;top:14px;font-size:42px;transition:left .55s cubic-bezier(.3,1.6,.5,1);transform:translateX(-50%);z-index:2}
   .frogger.hop{animation:hop .55s ease}
+  .frogger.gulp{animation:gulp .4s ease}
+  .frogger.sad{animation:wob .5s ease}
+  .fishy{position:absolute;bottom:6px;font-size:22px;animation:swim 13s linear infinite;opacity:.85;z-index:1}
+  .fly{position:fixed;font-size:30px;z-index:35;pointer-events:none;transition:left .7s ease-in,top .7s cubic-bezier(.5,-0.6,.6,1),transform .7s}
+  .combo{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-family:"Baloo 2";font-weight:800;font-size:clamp(40px,8vw,80px);color:#ff8a3d;text-shadow:0 4px 0 #fff,0 10px 24px rgba(0,0,0,.18);z-index:45;pointer-events:none;white-space:nowrap;animation:comboPop 1.3s ease forwards}
+  .golden .tile{border-color:#f5c400;background:linear-gradient(180deg,#fffbe6,#fff1b0);box-shadow:0 0 20px rgba(255,201,60,.75)}
+  .golden .choice{border-color:#f5c400;box-shadow:0 0 16px rgba(255,201,60,.7)}
+  .goldtag{display:none;margin:0 auto 6px;width:max-content;background:linear-gradient(90deg,#ffd75e,#ffb800);color:#5a3d00;border-radius:999px;padding:4px 14px;font-size:15px;animation:pop .5s}
+  .golden .goldtag{display:block}
   .float{position:fixed;font-family:"Baloo 2";font-size:30px;color:#b8860b;pointer-events:none;z-index:40;animation:rise 1.1s ease forwards;text-shadow:0 2px 0 #fff}
 
   .card{background:var(--card);border-radius:30px;padding:24px 18px 22px;text-align:center;box-shadow:0 8px 0 #d3e6dc,0 18px 40px rgba(29,94,69,.12);position:relative;min-height:320px}
@@ -168,6 +177,10 @@
   @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,63,94,.55),0 7px 0 #d94c4c}100%{box-shadow:0 0 0 26px rgba(255,63,94,0),0 7px 0 #d94c4c}}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  @keyframes gulp{50%{transform:translateX(-50%) scale(1.35)}}
+  @keyframes wob{25%{transform:translateX(-50%) rotate(-14deg)}75%{transform:translateX(-50%) rotate(14deg)}}
+  @keyframes swim{from{left:-40px}to{left:104%}}
+  @keyframes comboPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) scale(.9)}}
   @keyframes rise{0%{opacity:0;transform:translateY(10px) scale(.7)}20%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-70px)}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -212,11 +225,14 @@
   </div>
 
   <div class="pond">
+    <span class="fishy">🐟</span>
+    <span class="fishy" style="animation-delay:-7s;animation-duration:17s;bottom:58px">🐠</span>
     <div class="pads" id="pads"></div>
     <div class="frogger frogwrap" id="frogger">🐸<span class="hat"></span></div>
   </div>
 
   <div class="card" id="card">
+    <div class="goldtag">✨ คำทองคำ! อ่านถูกได้เหรียญ x2</div>
     <div class="picture hidden" id="picture"></div>
 
     <!-- โหมดอ่านคำ (พูดใส่ไมค์) -->
@@ -379,6 +395,7 @@ const HATS = [
   {ic:"🧢",nm:"หมวกแก๊ป",price:50},{ic:"🎀",nm:"โบว์ชมพู",price:80},{ic:"🎩",nm:"หมวกนักมายากล",price:120},{ic:"🌸",nm:"ดอกไม้",price:150},
   {ic:"🕶️",nm:"แว่นเท่ๆ",price:200},{ic:"🎓",nm:"หมวกบัณฑิต",price:300},{ic:"⛑️",nm:"หมวกกู้ภัย",price:350},{ic:"👑",nm:"มงกุฎ",price:500}];
 
+const EN_PRAISE = ["Great job!","Awesome!","You did it!","Super!","Yay!","Well done!","Amazing!"];
 const PRAISE = ["เก่งมาก!","Great job!","สุดยอด!","Yes! ถูกต้อง","ว้าว อ่านเก่ง!","Super!"];
 const RETRY  = ["เกือบแล้ว! ลองอีกทีนะ","ลองกด 🐢 สะกดทีละเสียงดูนะ","ใกล้แล้ว ดูตัวสีแดงดีๆ","ไม่เป็นไร ลองใหม่!"];
 
@@ -598,10 +615,28 @@ function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor
 /* =========================================================
    PLAY
    ========================================================= */
-function startLevel(L){
+// สุ่มลำดับคำใหม่ แต่ให้คำที่ติดกันยังเสียงใกล้กัน (เลือกคำที่ต่างจากคำก่อนน้อยที่สุด)
+function chainShuffle(words){
+  const left=shuffle(words), out=[left.shift()];
+  while(left.length){
+    const cur=out[out.length-1];
+    const best=Math.min(...left.map(w=>lev(cur,w)));
+    const cands=left.filter(w=>lev(cur,w)===best);
+    const pick=cands[Math.floor(Math.random()*cands.length)];
+    left.splice(left.indexOf(pick),1); out.push(pick);
+  }
+  return out;
+}
+const pickOne = a => a[Math.floor(Math.random()*a.length)];
+function startLevel(L, replay=false){
   stopListening();
   Object.assign(S,{L, idx:0, misses:0, totalMiss:0, streak:0, earned:0, locked:false, prevTiles:null});
-  S.items = L.mode==="tap" ? shuffle(L.letters.split("")) : L.words;
+  // เล่นครั้งแรก = บันไดคำตามลำดับ · เล่นซ้ำ = สุ่มลำดับใหม่ทุกครั้ง
+  S.items = L.mode==="tap" ? shuffle(L.letters.split(""))
+          : (replay || progress[L.id]) ? chainShuffle(L.words) : L.words;
+  // คำทองคำ 1–2 คำต่อด่าน (ไม่ใช่คำแรก)
+  const nGold = S.items.length>=12 ? 2 : 1;
+  S.golden = new Set(shuffle(S.items.map((_,i)=>i).slice(1)).slice(0,nGold));
   $("#lvlName").textContent=`โซน ${L.zi+1} · ด่าน ${L.li+1} · ${L.name}`;
   $("#lvlTip").textContent=L.tip;
   $("#card").classList.toggle("tapmode", L.mode==="tap");
@@ -627,6 +662,7 @@ function showItem(){
   $("#count").textContent=`${S.idx+1}/${S.items.length}`;
   $("#extra").classList.remove("show");
   const pic=$("#picture");
+  $("#card").classList.toggle("golden", S.golden.has(S.idx));
   if(S.L.mode==="tap") return showTap();
   const w=current(), tiles=graphemes(w), box=$("#tiles");
   const range=changedRange(S.prevTiles, tiles);
@@ -748,7 +784,7 @@ function pickLetter(c, btn){
     correct(`<span class="heard">${c}</span> = “${th}” · ${KEYWORD[c][0]}`);
   } else {
     btn.classList.add("wrongpick"); btn.disabled=true;
-    S.misses++; S.totalMiss++; S.streak=0; updateStreak(); sfx.bad();
+    S.misses++; S.totalMiss++; S.streak=0; updateStreak(); sfx.bad(); frogAnim("sad");
     bubble(`ตัว <span class="heard">${c}</span> ออกเสียง “${SHORT[c]||CONS[c][0]}” ลองฟังอีกทีนะ`,"no");
     setTimeout(playLetterPrompt, 700);
   }
@@ -764,21 +800,45 @@ function correct(extraHtml){
     extraHtml = `<span class="heard">“${w}”</span>`;
   }
   sfx.good(); confetti(16);
-  // เหรียญ: 10 ต่อคำ, +5 ถ้าถูกตั้งแต่ครั้งแรก, +10 ทุกๆ 3 คำติดกัน
+  setTimeout(()=>say(pickOne(EN_PRAISE),1), 350);
+  setTimeout(()=>flyToFrog($("#picture")), 250);
+  // เหรียญ: 10 ต่อคำ, +5 ถ้าถูกตั้งแต่ครั้งแรก, +10 ทุกๆ 3 คำติดกัน, คำทองคำ x2
   let coins = 10 + (S.misses===0 ? 5 : 0);
   S.streak = S.misses===0 ? S.streak+1 : 0;
-  if(S.streak>0 && S.streak%3===0) coins+=10;
+  const combo = S.streak>0 && S.streak%3===0;
+  if(combo) coins+=10;
+  const gold = S.golden.has(S.idx);
+  if(gold) coins*=2;
   addCoins(coins, $("#picture"));
   updateStreak();
-  bubble(`✅ ${PRAISE[Math.floor(Math.random()*PRAISE.length)]} ${extraHtml||""}${S.streak>0&&S.streak%3===0?" · 🔥 โบนัสติดกัน!":""}`,"ok");
+  if(gold) showCombo("✨ x2 ทองคำ!");
+  else if(combo) showCombo(`🔥 COMBO x${S.streak}!`);
+  bubble(`✅ ${pickOne(PRAISE)} ${extraHtml||""}${combo?" · 🔥 โบนัสติดกัน!":""}`,"ok");
   setTimeout(()=>{
     S.idx++; placeFrog(true);
     setTimeout(()=> S.idx>=S.items.length ? finish() : showItem(), 650);
   }, S.L.mode==="tap" ? 1700 : 1300);
 }
+function frogAnim(cls){ const f=$("#frogger"); f.classList.remove("hop","gulp","sad"); void f.offsetWidth; f.classList.add(cls); }
+// แมลงวันบินไปให้กบงับ
+function flyToFrog(fromEl){
+  const r=fromEl.getBoundingClientRect(), f=document.createElement("div");
+  f.className="fly"; f.textContent="🪰";
+  f.style.left=(r.left+r.width/2-15)+"px"; f.style.top=(r.top+r.height/2-15)+"px";
+  document.body.appendChild(f);
+  setTimeout(()=>{
+    const fr=$("#frogger").getBoundingClientRect();
+    f.style.left=(fr.left+fr.width/2-15)+"px"; f.style.top=(fr.top+8)+"px"; f.style.transform="scale(.4) rotate(360deg)";
+  }, 30);
+  setTimeout(()=>{ f.remove(); frogAnim("gulp"); tones([220,440],.06,"square",.05); }, 760);
+}
+function showCombo(text){
+  const c=document.createElement("div"); c.className="combo"; c.textContent=text;
+  document.body.appendChild(c); setTimeout(()=>c.remove(),1350);
+}
 function wrong(alts){
   S.misses++; S.totalMiss++; S.streak=0; updateStreak();
-  sfx.bad();
+  sfx.bad(); frogAnim("sad");
   const heard=closestWord(alts,current());
   markTiles(heard);
   const msg=RETRY[Math.min(S.misses-1,RETRY.length-1)];
@@ -880,7 +940,7 @@ $("#skipBtn").onclick=()=>{ S.totalMiss+=1; S.misses++; correct(); };
 $("#judgeYes").onclick=()=>correct();
 $("#judgeNo").onclick=()=>wrong([""]);
 $("#backBtn").onclick=()=>{ stopListening(); S.locked=true; renderHome(); show("home"); };
-$("#againBtn").onclick=()=>startLevel(S.L);
+$("#againBtn").onclick=()=>startLevel(S.L, true);
 $("#nextBtn").onclick=()=>startLevel(ALL[ALL.indexOf(S.L)+1]);
 $("#homeBtn").onclick=()=>{ $("#winBox").classList.remove("show"); renderHome(); show("home"); };
 $("#shopBtn").onclick=()=>{ renderShop(); refreshWallet(); $("#shopBox").classList.add("show"); };
