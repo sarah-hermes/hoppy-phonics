@@ -112,9 +112,47 @@ const pairs = a => { const o=[]; for(let i=0;i<a.length;i+=2) o.push([a[i],a[i+1
 /* =========================================================
    ZONES & LEVELS
    mode: read (say it / parent judges) · tap (hear a sound, tap the letter)
-         flies (hear a word, catch the right fly) · build (hear a word, put the tiles in order)
+         flies (hear a word, catch the right butterfly) · pics (read a sentence, tap its picture) · build (hear a word, put the tiles in order)
    strict: no lenient matching (minimal-pair levels)
    ========================================================= */
+/* ---------- zone 5: ear-training minimal pairs ---------- */
+const EAR = {
+  rl:   pairs(["rock","lock","rip","lip","red","led","rag","lag","rid","lid"]),
+  tht:  pairs(["tin","thin","tick","thick","tree","three","tank","thank"]),
+  vw:   pairs(["vet","wet","vest","west","vent","went"]),
+  iee:  pairs(["ship","sheep","sit","seat","fit","feet","hit","heat","chip","cheap","bin","bean"]),
+  au:   pairs(["cap","cup","bag","bug","hat","hut","ran","run","fan","fun","cat","cut"]),
+  sz:   pairs(["sip","zip","bus","buzz","fuss","fuzz"]),
+  nl:   pairs(["pin","pill","ten","tell","win","will","bin","bill","fin","fill"]),
+  magic:pairs(["cap","cape","hop","hope","pin","pine","kit","kite","not","note","tap","tape"]),
+  final:pairs(["bee","beef","see","seed","row","rope","car","card","tea","team"]),
+};
+/* ---------- zone 6: phrases and sentences ---------- */
+const SENT = {
+  two:    ["red hat","big dog","hot sun","wet hen","hot pot","six pigs","ten pens","my bed","the fox","a bug"],
+  phrase: ["a big pig","the red hen","a cat in a hat","I can hop","the sun is hot","a bug on a rug","I see a dog","a fox in a box","we can swim","the duck is wet"],
+  short:  ["the cat sat on the mat","a pig can dig","the dog got wet","I can run and hop","the hen is in the pen",
+           "a bug is on my leg","the man has a red cap","I had fun in the sun","the fox is in a box","I can sit on a big rug"],
+  digraph:["the ship is big","a fish is in the dish","the frog can swim","a crab is on the rock","the king has a ring",
+           "the duck is in the pond","I can clap and stomp","she has ten black socks","I will bring my drum","the chick is on the step"],
+  long:   ["the goat is on the boat","I see a green tree","I like my bike","the cake is on the plate","the moon is up at night",
+           "a snake is in the lake","the sheep can sleep","the boy has a toy","the cow is brown","the girl has a bird"],
+  tricky: ["you are my best pal","we go to the park","she said no","do you like cake","I have a red car",
+           "come and see me","the sun was hot","they are in the van","some of the cats are big","I have a pet dog"],
+};
+/* read-and-pick: [sentence, right picture, [look-alike wrong pictures]] */
+const PICS_SENT = {
+  a:[["a cat in a box","🐱📦",["🐶📦","🐱🛏️"]], ["a dog on a bed","🐶🛏️",["🐱🛏️","🐶📦"]],
+     ["a hen and an egg","🐔🥚",["🐸🥚","🐔🐟"]], ["a fox and a dog","🦊🐶",["🦊🐱","🐷🐶"]],
+     ["a frog and a duck","🐸🦆",["🐸🐔","🐷🦆"]], ["a bug on a bed","🐛🛏️",["🐛📦","🐸🛏️"]],
+     ["a cat and a rat","🐱🐀",["🐱🐶","🐶🐀"]], ["a pig and a hen","🐷🐔",["🐷🐮","🐸🐔"]]],
+  b:[["a goat in a boat","🐐⛵",["🐐🚗","🐑⛵"]], ["a bee on a tree","🐝🌳",["🐝🌸","🐞🌳"]],
+     ["a snake and a cake","🐍🎂",["🐍🍎","🐌🎂"]], ["three dogs","🐶🐶🐶",["🐶","🐶🐶"]],
+     ["a bee in the rain","🐝🌧️",["🐝☀️","🐞🌧️"]], ["the moon and a star","🌙⭐",["☀️⭐","🌙☁️"]],
+     ["a girl on a bike","👧🚲",["👦🚲","👧🚗"]], ["a cow in the snow","🐮❄️",["🐮☀️","🐷❄️"]],
+     ["the boy has a toy","👦🧸",["👧🧸","👦🍎"]]],
+};
+
 const ZONES = [
   { name:"เสียงตัวอักษร", desc:"เริ่มจาก s a t p i n ก็อ่านคำแรกได้แล้ว", levels:[
     { name:"s a t p i n", focus:"ฟังเสียงแล้วแตะ", tip:"ฟังเสียง แล้วแตะตัวที่ออกเสียงแบบนั้น", mode:"tap", letters:"satpin" },
@@ -135,7 +173,7 @@ const ZONES = [
     { name:"สระ u (อะ)", focus:"-ug -ud -un", tip:"u สั้นๆ 'อะ'", mode:"read", words:["bug","hug","rug","mug","mud","bud","bun","sun","run","fun","gum"] },
     { name:"สระสั้นรวมมิตร", focus:"เปลี่ยนเฉพาะสระ", tip:"ดูตัวสีส้ม สระเปลี่ยน เสียงก็เปลี่ยน", mode:"read", strict:true,
       words:["hat","hit","hot","hut","nut","net","pet","pit","pot","pan","pen","pin"] },
-    { name:"จับแมลงวัน a / e", focus:"ฟังให้ออก แอะ หรือ เอะ", tip:"ฟังคำ แล้วจับแมลงวันที่ถูก", mode:"flies", strict:true,
+    { name:"จับผีเสื้อ a / e", focus:"ฟังให้ออก แอะ หรือ เอะ", tip:"ฟังคำ แล้วจับผีเสื้อที่ถูก", mode:"flies", strict:true,
       pairs:pairs(["bat","bet","man","men","pan","pen","tan","ten","sat","set"]) },
     { name:"ต่อคำสระสั้น", focus:"ฟังคำ แล้วเรียงตัวอักษร", tip:"ฟังเสียงสระให้ดี", mode:"build", words:["hat","pen","pig","dog","bug","net","sit","mop","sun","map"] },
     { name:"บอสโซน 2", focus:"คำผสมทั้งโซน", tip:"อ่านให้ครบเพื่อรับถ้วย", mode:"read", boss:true },
@@ -150,7 +188,7 @@ const ZONES = [
     { name:"ll · ss · ff · zz", focus:"ตัวซ้ำ = เสียงเดียว", tip:"สองตัวเหมือนกัน ออกเสียงครั้งเดียว", mode:"read", words:["bell","well","tell","hill","fill","doll","kiss","miss","mess","puff","off","buzz"] },
     { name:"x ท้ายคำ", focus:"-ox -ix -ax", tip:"x ท้ายคำ = ค + ซ", mode:"read", words:["box","fox","ox","fix","mix","six","wax","sax"] },
     { name:"เติม -s", focus:"1 ตัว → หลายตัว", tip:"-s หลัง t p k = ซ · หลัง g d n = ซ (สั่น)", mode:"read", words:["cat","cats","cap","caps","duck","ducks","dog","dogs","bed","beds","pen","pens"] },
-    { name:"จับแมลงวัน sh / ch", focus:"ฟังให้ออก ชู่ว หรือ เชอะ", tip:"ฟังคำ แล้วจับแมลงวันที่ถูก", mode:"flies", strict:true,
+    { name:"จับผีเสื้อ sh / ch", focus:"ฟังให้ออก ชู่ว หรือ เชอะ", tip:"ฟังคำ แล้วจับผีเสื้อที่ถูก", mode:"flies", strict:true,
       pairs:pairs(["ship","chip","shop","chop","shin","chin","cash","catch"]) },
     { name:"ต่อคำควบกล้ำ", focus:"ฟังคำ แล้วเรียงตัวอักษร", tip:"ฟังเสียงต้นให้ครบ", mode:"build", words:["ship","chin","frog","crab","stop","swim","duck","ring"] },
     { name:"บอสโซน 3", focus:"คำผสมทั้งโซน", tip:"อ่านให้ครบเพื่อรับถ้วย", mode:"read", boss:true },
@@ -167,20 +205,41 @@ const ZONES = [
     { name:"ต่อคำสระยาว", focus:"ฟังคำ แล้วเรียงตัวอักษร", tip:"อย่าลืม e เงียบท้ายคำ", mode:"build", words:["cake","bike","rope","feet","boat","rain","moon","cow"] },
     { name:"บอสโซน 4", focus:"คำผสมทั้งโซน", tip:"อ่านให้ครบเพื่อรับถ้วย", mode:"read", boss:true },
   ]},
-  { name:"ฝึกหูและอ่านประโยค", desc:"คู่เสียงที่เด็กไทยสับสน · คำพิเศษ · วลีสั้นๆ", levels:[
-    { name:"จับแมลงวัน r / l", focus:"ร ม้วนลิ้น หรือ ล", tip:"ฟังคำ แล้วจับแมลงวันที่ถูก", mode:"flies", strict:true, pairs:pairs(["rock","lock","rip","lip","red","led","rag","lag","rid","lid"]) },
-    { name:"จับแมลงวัน th / t", focus:"แลบลิ้น หรือ ท", tip:"th แลบลิ้น · t ไม่แลบ", mode:"flies", strict:true, pairs:pairs(["tin","thin","tick","thick","tree","three","tank","thank"]) },
-    { name:"จับแมลงวัน v / w", focus:"ฟันแตะปาก หรือ ห่อปาก", tip:"v ฟันแตะปาก · w ห่อปาก", mode:"flies", strict:true, pairs:pairs(["vet","wet","vest","west","vent","went","vow","wow"]) },
-    { name:"เสียงท้ายห้ามหาย", focus:"มี/ไม่มีเสียงท้าย", tip:"อ่านเสียงท้ายให้ชัด", mode:"read", strict:true, words:["bee","beet","see","seed","car","card","star","start","no","note"] },
-    { name:"คำพิเศษ", focus:"อ่านทั้งคำ ไม่ต้องสะกด", tip:"คำพวกนี้จำทั้งคำเลย", mode:"read", tricky:true, hints:"always",
+  { name:"ฝึกหู", desc:"คู่เสียงที่เด็กไทยสับสน: ฟังคำ แล้วจับผีเสื้อให้ถูกตัว", levels:[
+    { name:"จับผีเสื้อ r / l", focus:"ร ม้วนลิ้น หรือ ล", tip:"r ม้วนลิ้น ไม่แตะ · l ปลายลิ้นแตะเหงือก", mode:"flies", strict:true, pairs:EAR.rl },
+    { name:"จับผีเสื้อ th / t", focus:"แลบลิ้น หรือ ท", tip:"th แลบลิ้น · t ไม่แลบ", mode:"flies", strict:true, pairs:EAR.tht },
+    { name:"จับผีเสื้อ v / w", focus:"ฟันแตะปาก หรือ ห่อปาก", tip:"v ฟันแตะปาก · w ห่อปาก", mode:"flies", strict:true, pairs:EAR.vw },
+    { name:"จับผีเสื้อ i / ee", focus:"อิ สั้น หรือ อี ยาว", tip:"ship สั้นๆ 'อิ' · sheep ยาวๆ 'อี'", mode:"flies", strict:true, pairs:EAR.iee },
+    { name:"จับผีเสื้อ a / u", focus:"แอะ หรือ อะ", tip:"a อ้าปากกว้าง ยิ้ม · u ปากไม่กว้าง 'อะ'", mode:"flies", strict:true, pairs:EAR.au },
+    { name:"จับผีเสื้อ s / z", focus:"ซ หรือ ซ สั่น", tip:"s เสียงงู ssss · z เสียงผึ้ง zzzz คอสั่น", mode:"flies", strict:true, pairs:EAR.sz },
+    { name:"จับผีเสื้อ ท้าย n / l", focus:"น หรือ ล ท้ายคำ", tip:"l ท้ายคำ ลิ้นแตะค้างไว้ ไม่ใช่ น", mode:"flies", strict:true, pairs:EAR.nl },
+    { name:"จับผีเสื้อ สั้น / ยาว", focus:"มี magic e ไหม", tip:"มี e ท้ายคำ สระจะยาว: cap → cape", mode:"flies", strict:true, pairs:EAR.magic },
+    { name:"จับผีเสื้อ เสียงท้าย", focus:"มีหรือไม่มีเสียงท้าย", tip:"ฟังตอนจบคำให้ดี bee กับ beet ต่างกัน", mode:"flies", strict:true, pairs:EAR.final },
+    { name:"พูดคู่เสียง", focus:"อ่านให้สองคำต่างกัน", tip:"ดูตัวกรอบเหลือง แล้วทำปากให้ต่าง", mode:"read", strict:true,
+      words:["rock","lock","thin","tin","vet","wet","ship","sheep","cap","cup","pin","pill"] },
+    { name:"เสียงท้ายห้ามหาย", focus:"มี/ไม่มีเสียงท้าย", tip:"อ่านเสียงท้ายให้ชัด", mode:"read", strict:true, words:["bee","beef","see","seed","car","card","star","start","row","rope"] },
+    { name:"บอสฝึกหู", focus:"คู่เสียงผสมทั้งโซน", tip:"จับผีเสื้อให้ครบเพื่อรับถ้วย", mode:"flies", strict:true, boss:true, pairs:Object.values(EAR).flat() },
+  ]},
+  { name:"อ่านวลีและประโยค", desc:"คำพิเศษ · วลีสั้น · ประโยค · อ่านแล้วเลือกรูป", levels:[
+    { name:"คำพิเศษ 1", focus:"อ่านทั้งคำ ไม่ต้องสะกด", tip:"คำพวกนี้จำทั้งคำเลย", mode:"read", tricky:true, hints:"always",
       words:["the","a","I","to","is","he","she","we","my","you","was","said"] },
-    { name:"อ่านวลี", focus:"2–5 คำ", tip:"อ่านทีละคำ แล้วอ่านรวดเดียว", mode:"read", phrase:true,
-      words:["a big pig","the red hen","a cat in a hat","I can hop","the sun is hot","a bug on a rug","I see a dog","a fox in a box","we can swim","the duck is wet"] },
+    { name:"คำพิเศษ 2", focus:"อ่านทั้งคำ ไม่ต้องสะกด", tip:"o หรือ e ท้ายคำสั้นๆ ออกเสียงยาว: go โก · me มี", mode:"read", tricky:true, hints:"always",
+      words:["are","of","do","go","no","so","me","be","they","come","some","have"] },
+    { name:"วลี 2 คำ", focus:"อ่านสองคำต่อกัน", tip:"อ่านทีละคำ แล้วอ่านรวดเดียว", mode:"read", phrase:true, words:SENT.two },
+    { name:"อ่านวลี", focus:"3–5 คำ", tip:"อ่านทีละคำ แล้วอ่านรวดเดียว", mode:"read", phrase:true, words:SENT.phrase },
+    { name:"อ่านแล้วเลือกรูป 1", focus:"อ่านเอง แล้วแตะรูปที่ตรง", tip:"อ่านให้ครบทุกคำก่อนเลือกรูป", mode:"pics", items:PICS_SENT.a },
+    { name:"ประโยคสระสั้น", focus:"ประโยคคำ 3 ตัว", tip:"ชี้นิ้วทีละคำ แล้วอ่านให้ลื่น", mode:"read", phrase:true, words:SENT.short },
+    { name:"ประโยคเสียงคู่ & ควบ", focus:"sh ch th · ควบกล้ำ · ng", tip:"ระวังเสียงคู่และเสียงควบ", mode:"read", phrase:true, words:SENT.digraph },
+    { name:"ประโยคสระยาว", focus:"magic e · ee · oa · igh · oy", tip:"มองหาสระยาวในแต่ละคำ", mode:"read", phrase:true, words:SENT.long },
+    { name:"อ่านแล้วเลือกรูป 2", focus:"อ่านเอง แล้วแตะรูปที่ตรง", tip:"รูปที่คล้ายกันหลอกตา อ่านให้ครบนะ", mode:"pics", items:PICS_SENT.b },
+    { name:"ประโยคคำพิเศษ", focus:"ประโยคที่มีคำพิเศษ", tip:"คำพิเศษอ่านทั้งคำ คำอื่นสะกดได้", mode:"read", phrase:true, words:SENT.tricky },
+    { name:"บอสประโยค", focus:"ประโยคผสมทั้งโซน", tip:"อ่านให้ครบเพื่อรับถ้วย", mode:"read", phrase:true, boss:true,
+      words:[...SENT.phrase, ...SENT.short, ...SENT.digraph, ...SENT.long, ...SENT.tricky] },
   ]},
 ];
 
 // whole-word Thai readings for tricky words
-const TRICKY = {the:"เดอะ (แลบลิ้น)", a:"อะ", I:"ไอ", to:"ทู", is:"อิซ (สั่น)", he:"ฮี", she:"ชี", we:"วี", my:"มาย", you:"ยู", was:"วอซ", said:"เซ็ด"};
+const TRICKY = {are:"อาร์", of:"อัฟ (v สั่น)", do:"ดู", go:"โก", no:"โน", so:"โซ", me:"มี", be:"บี", they:"เดย์ (แลบลิ้น)", come:"คัม", some:"ซัม", have:"แฮฟ (v สั่น)", the:"เดอะ (แลบลิ้น)", a:"อะ", I:"ไอ", to:"ทู", is:"อิซ (สั่น)", he:"ฮี", she:"ชี", we:"วี", my:"มาย", you:"ยู", was:"วอซ", said:"เซ็ด"};
 
 const PICS = {
   sat:"🪑",tap:"🚰",pat:"🤚",pin:"📌",tin:"🥫",nap:"😴",map:"🗺️",dog:"🐶",cat:"🐱",sun:"☀️",bus:"🚌",hen:"🐔",net:"🥅",

@@ -140,14 +140,20 @@
 
   /* tap / flies / build */
   .modezone{display:none}
-  .m-read .z-read,.m-tap .z-tap,.m-flies .z-tap,.m-build .z-build{display:block}
-  .m-tap .z-read,.m-flies .z-read,.m-build .z-read{display:none}
+  .m-read .z-read,.m-tap .z-tap,.m-flies .z-tap,.m-pics .z-tap,.m-build .z-build{display:block}
+  .m-tap .z-read,.m-flies .z-read,.m-pics .z-read,.m-build .z-read{display:none}
+  .sentence{display:none;font-family:"Baloo 2";font-weight:800;font-size:40px;line-height:1.2;color:var(--deep);text-align:center;margin:6px 0 0}
+  .m-pics .sentence{display:block}
+  .m-pics #tapPlay{width:64px;height:64px;font-size:28px;box-shadow:0 4px 0 #e0a800}
+  .m-pics #tapPlay.hide{visibility:hidden}
+  .m-pics .choice{font-family:inherit;font-size:46px;min-width:130px;height:96px;letter-spacing:2px}
   .bigplay{width:116px;height:116px;border-radius:50%;background:var(--sun);font-size:50px;box-shadow:0 7px 0 #e0a800;margin:4px auto 0;display:grid;place-items:center}
   .bigplay:active{transform:translateY(4px);box-shadow:0 3px 0 #e0a800}
   .choices{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:20px 0 6px}
   .choice{font-family:"Baloo 2";font-weight:800;font-size:60px;min-width:108px;height:108px;padding:0 14px;border-radius:24px;background:#fff;border:4px solid #e3efe8;box-shadow:0 5px 0 #d3e6dc;line-height:1}
   .m-flies .choice{font-size:40px;min-width:150px}
-  .m-flies .choice::before{content:"🪰";display:block;font-size:26px;margin-bottom:2px}
+  .m-flies .choice::before{content:"🦋";display:block;font-size:26px;margin-bottom:2px;animation:flutter 1.2s ease-in-out infinite}
+  @keyframes flutter{0%,100%{transform:translateY(0) scaleX(1)}25%{transform:translateY(-3px) scaleX(.7)}50%{transform:translateY(-5px) scaleX(1)}75%{transform:translateY(-2px) scaleX(.7)}}
   .choice:active{transform:translateY(3px)}
   .choice.right{border-color:var(--leaf);background:#e6fff0}
   .choice.wrongpick{border-color:var(--amber);background:#fff6e5;animation:shake .4s;opacity:.55}
@@ -287,6 +293,7 @@
 
     <div class="modezone z-read"><div class="tiles" id="tiles"></div></div>
     <div class="modezone z-tap">
+      <div class="sentence en" id="sentence"></div>
       <button class="bigplay" id="tapPlay" aria-label="ฟังอีกครั้ง">🔊</button>
       <div class="choices" id="choices"></div>
     </div>
@@ -762,8 +769,8 @@ function renderHome(){
     Z.levels.forEach(L=>{
       const open=unlocked(L), b=document.createElement("button");
       b.className="lvl"+(open?"":" locked")+(L.boss?" boss":"")+(nxt===L?" next":"");
-      const icon = L.boss ? "🐊" : {tap:"👂",flies:"🪰",build:"🧩",read:"🎤"}[L.mode];
-      const sample = L.mode==="tap" ? L.letters.split("").join(" ") : L.boss ? "คำผสมทั้งโซน" : L.pairs ? L.pairs.slice(0,2).map(p=>p.join("/")).join(" · ") : (L.words||[]).slice(0,3).join(" · ")+" …";
+      const icon = L.boss ? "🐊" : {tap:"👂",flies:"🦋",build:"🧩",read:"🎤",pics:"🖼️"}[L.mode];
+      const sample = L.mode==="tap" ? L.letters.split("").join(" ") : L.boss ? "คำผสมทั้งโซน" : L.pairs ? L.pairs.slice(0,2).map(p=>p.join("/")).join(" · ") : L.items ? L.items[0][0]+" …" : (L.words||[]).slice(0,3).join(" · ")+" …";
       b.innerHTML=`<div class="num">${open?icon:"🔒"}</div><div class="stars">${progress[L.id]?starText(progress[L.id]):""}</div>
         <h3>${L.name}</h3><div class="focus">${L.focus}</div><div class="sample">${sample}</div>`;
       if(open) b.onclick=()=>startLevel(L);
@@ -793,8 +800,9 @@ function startLevel(L, replay=false){
   Object.assign(S,{L, idx:0, misses:0, totalMiss:0, skips:0, streak:0, earned:0, locked:false, prevTiles:null, attempted:false, requeued:new Set()});
   if(!S.playStart) S.playStart=Date.now();
   if(L.mode==="tap") S.items=shuffle(L.letters.split(""));
-  else if(L.mode==="flies") S.items=shuffle(L.pairs).map(p=>({pair:p, target:pickOne(p)}));
-  else if(L.boss) S.items=shuffle(zoneReadWords(L.zi)).slice(0,10);
+  else if(L.mode==="flies") S.items=shuffle(L.pairs).slice(0, L.boss?10:99).map(p=>({pair:p, target:pickOne(p)}));
+  else if(L.mode==="pics") S.items=shuffle(L.items).map(([s,a,d])=>({target:s, pic:a, wrong:d}));
+  else if(L.boss) S.items=shuffle(L.words || zoneReadWords(L.zi)).slice(0,10);
   else if(L.review) S.items=shuffle(L.words);
   else S.items = (replay || progress[L.id]) ? (L.phrase||L.tricky ? shuffle(L.words) : chainShuffle(L.words)) : [...L.words];
   const nGold = S.items.length>=12 ? 2 : 1;
@@ -806,7 +814,7 @@ function startLevel(L, replay=false){
   updateStreak();
   show("play"); $("#winBox").classList.remove("show"); refreshWallet();
   requestAnimationFrame(()=>{ placeFrog(false); showItem(); });
-  if(L.li===0 || L.boss) sayTH(L.boss ? "ด่านบอส! อ่านคำผสมให้ครบ แล้วรับถ้วยรางวัล" : (L.tip||""));
+  if(L.li===0 || L.boss) sayTH(L.boss ? (L.mode==="flies" ? "ด่านบอส! จับผีเสื้อให้ครบ แล้วรับถ้วยรางวัล" : "ด่านบอส! อ่านให้ครบ แล้วรับถ้วยรางวัล") : (L.tip||""));
 }
 function buildPads(){
   const pads=$("#pads"); pads.innerHTML="";
@@ -825,6 +833,7 @@ const current = () => S.items[S.idx];
 const currentWord = () => { const c=current(); return typeof c==="object" ? c.target : c; };
 function hintsOn(){
   if(S.L.hints==="none") return false;
+  if(S.L.hints==="always" && settings.hints!=="off") return true;   // tricky words: whole-word Thai hint stays
   if(settings.hints==="always") return true;
   if(settings.hints==="off") return false;
   return S.L.li===0 || S.attempted || S.L.review;   // auto: first level of a zone, or after a miss
@@ -835,14 +844,17 @@ function showItem(){
   $("#extra").classList.remove("show");
   $("#card").classList.toggle("golden", S.golden.has(S.idx));
   $("#picture").classList.add("hidden");
+  $("#tapPlay").classList.remove("hide");
   if(S.L.mode==="tap") return showTap();
   if(S.L.mode==="flies") return showFlies();
+  if(S.L.mode==="pics") return showPics();
   if(S.L.mode==="build") return showBuild();
   renderWordTiles();
   $("#hearBtn").classList.add("hide");          // read first, listen later
   if(S.L.showPic){ $("#picture").textContent=PICS[currentWord()]||""; $("#picture").classList.remove("hidden"); }
   const first = S.idx===0;
-  const base = settings.noMic ? "อ่านคำนี้ให้ผู้ใหญ่ฟังนะ 👂" : "กดไมค์ 🎤 แล้วอ่านคำนี้ดังๆ";
+  const what = currentWord().includes(" ") ? "ประโยคนี้" : "คำนี้";
+  const base = settings.noMic ? `อ่าน${what}ให้ผู้ใหญ่ฟังนะ 👂` : `กดไมค์ 🎤 แล้วอ่าน${what}ดังๆ`;
   bubble(first || !S.showedNew ? base : "คำใหม่! ตัวกรอบเหลืองเปลี่ยนเสียงไปแล้ว", "");
   if(first && S.L.li===0 && !settings.noMic) later(()=>sayTH("กดไมค์ แล้วอ่านคำนี้ดังๆ นะ"), 1800);
   if(SR && settings.auto && !settings.noMic) later(()=>{ if(!S.locked) listen(); }, 2500);
@@ -884,6 +896,9 @@ function fitTiles(box){
   const avail = box.parentElement.clientWidth - 8;
   const width = () => Math.max(...[...box.children].map(c=>c.scrollWidth));
   while(width()>avail && fs>22){ fs-=4; box.style.fontSize=fs+"px"; }
+  // long sentences: also keep the whole thing to about 3 rows so it fits on a phone
+  const maxH = Math.max(190, window.innerHeight*0.3);
+  while(box.scrollHeight>maxH && fs>26){ fs-=3; box.style.fontSize=fs+"px"; }
 }
 function bubble(html, kind){ const b=$("#bubble"); b.className="bubble "+(kind||""); b.innerHTML=html; }
 function markTiles(idx, good){
@@ -1006,14 +1021,14 @@ function pickLetter(c, btn){
   }
 }
 
-/* ---------- catch-the-fly listening mode (minimal pairs) ---------- */
+/* ---------- catch-the-butterfly listening mode (minimal pairs) ---------- */
 function showFlies(){
   const it=current();
   const others=shuffle(S.L.pairs.flat().filter(w=>!it.pair.includes(w))).slice(0,1);
   const opts=shuffle([...it.pair, ...others]);
   const box=$("#choices"); box.innerHTML="";
   opts.forEach(w=>{ const b=document.createElement("button"); b.className="choice en"; b.textContent=w; b.onclick=()=>pickFly(w,b); box.appendChild(b); });
-  bubble("ฟังคำ แล้วจับแมลงวันที่มีคำนั้น 🐸","");
+  bubble("ฟังคำ แล้วจับผีเสื้อที่มีคำนั้น 🦋","");
   later(()=>say(it.target,.75), 600);
 }
 function pickFly(w, btn){
@@ -1021,6 +1036,23 @@ function pickFly(w, btn){
   const t=current().target;
   if(w===t){ btn.classList.add("right"); if(PICS[t]){ $("#picture").textContent=PICS[t]; $("#picture").classList.remove("hidden"); } correct(`<span class="heard">“${t}”</span>`); }
   else { btn.classList.add("wrongpick"); btn.disabled=true; softMiss(); bubble(`นั่นคือ <span class="heard">${w}</span> ลองฟังอีกทีนะ`,"soft"); later(()=>say(t,.7),700); }
+}
+
+/* ---------- read-and-pick-the-picture mode (reading comprehension, no mic) ---------- */
+function showPics(){
+  const it=current();
+  $("#sentence").textContent=it.target;
+  $("#tapPlay").classList.add("hide");           // read first; the sentence audio appears after a miss
+  const box=$("#choices"); box.innerHTML="";
+  shuffle([it.pic, ...it.wrong]).forEach(e=>{ const b=document.createElement("button"); b.className="choice"; b.textContent=e; b.onclick=()=>pickPic(e,b); box.appendChild(b); });
+  bubble("อ่านประโยคเอง แล้วแตะรูปที่ตรง 📖","");
+}
+function pickPic(e, btn){
+  if(S.locked) return;
+  const it=current();
+  if(e===it.pic){ btn.classList.add("right"); correct(`<span class="heard">“${it.target}”</span>`); }
+  else { btn.classList.add("wrongpick"); btn.disabled=true; softMiss(); $("#tapPlay").classList.remove("hide");
+    bubble("ยังไม่ใช่ ลองอ่านทีละคำอีกทีนะ หรือกด 🔊 ฟัง","soft"); }
 }
 
 /* ---------- build-the-word mode (no mic needed) ---------- */
@@ -1147,11 +1179,12 @@ function finish(){
 function frogAnim(cls){ const f=$("#frogger"); f.classList.remove("hop","gulp","sad"); void f.offsetWidth; f.classList.add(cls); }
 function flyToFrog(fromEl){
   const r=fromEl.getBoundingClientRect(), f=document.createElement("div");
-  f.className="fly"; f.textContent="🪰";
+  f.className="fly"; f.textContent="🦋";
   f.style.left=(r.left+r.width/2-15)+"px"; f.style.top=(r.top+r.height/2-15)+"px";
   document.body.appendChild(f);
-  setTimeout(()=>{ const fr=$("#frogger").getBoundingClientRect(); f.style.left=(fr.left+fr.width/2-15)+"px"; f.style.top=(fr.top+8)+"px"; f.style.transform="scale(.4) rotate(360deg)"; }, 30);
-  setTimeout(()=>{ f.remove(); frogAnim("gulp"); tones([220,440],.06,"square",.04); }, 760);
+  setTimeout(()=>{ const fr=$("#frogger").getBoundingClientRect(); f.style.left=(fr.left+fr.width/2-15)+"px"; f.style.top=(fr.top+8)+"px"; f.style.transform="scale(.7) rotate(-12deg)"; }, 30);
+  setTimeout(()=>{ frogAnim("hop"); tones([660,880,1320],.07,"sine",.05); f.style.transition="opacity .5s, transform .5s"; f.style.transform="scale(.7) translateY(-30px) rotate(10deg)"; f.style.opacity="0"; }, 760);
+  setTimeout(()=>f.remove(), 1300);
 }
 function showCombo(text){ const c=document.createElement("div"); c.className="combo"; c.textContent=text; document.body.appendChild(c); setTimeout(()=>c.remove(),1350); }
 function confetti(n){
@@ -1258,7 +1291,7 @@ function renderTut(){
 $("#micBtn").onclick=()=> S.listening ? stopListening() : listen();
 $("#hearBtn").onclick=()=>say(currentWord(),.8);
 $("#slowBtn").onclick=()=>sayStretched();
-$("#tapPlay").onclick=()=> S.L.mode==="flies" ? say(current().target,.7) : playLetterPrompt();
+$("#tapPlay").onclick=()=> S.L.mode==="flies" ? say(current().target,.7) : S.L.mode==="pics" ? say(current().target,.65) : playLetterPrompt();
 $("#buildPlay").onclick=()=>say(currentWord(),.7);
 holdButton($("#passBtn"), 900, ()=>{ if(!S.locked) correct(); });
 $("#skipBtn").onclick=skipWord;
