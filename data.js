@@ -122,7 +122,7 @@ const EAR = {
   vw:   pairs(["vet","wet","vest","west","vent","went"]),
   iee:  pairs(["ship","sheep","sit","seat","fit","feet","hit","heat","chip","cheap","bin","bean"]),
   au:   pairs(["cap","cup","bag","bug","hat","hut","ran","run","fan","fun","cat","cut"]),
-  sz:   pairs(["sip","zip","bus","buzz","fuss","fuzz"]),
+  sz:   pairs(["sip","zip","bus","buzz","ice","eyes","price","prize"]),
   nl:   pairs(["pin","pill","ten","tell","win","will","bin","bill","fin","fill"]),
   magic:pairs(["cap","cape","hop","hope","pin","pine","kit","kite","not","note","tap","tape"]),
   final:pairs(["bee","beef","see","seed","row","rope","car","card","tea","team"]),
@@ -139,18 +139,30 @@ const SENT = {
            "a snake is in the lake","the sheep can sleep","the boy has a toy","the cow is brown","the girl has a bird"],
   tricky: ["you are my best pal","we go to the park","she said no","do you like cake","I have a red car",
            "come and see me","the sun was hot","they are in the van","some of the cats are big","I have a pet dog"],
+  // boss only: new sentences the child has not seen in earlier levels
+  boss:   ["the red bus is fast","a duck can swim in the pond","the king has a big cake","I can see the moon at night",
+           "she has a pink dress","the frog can jump on a log","we like to play in the rain","the boy and the girl can sing",
+           "come and look at the ship","my cat is on the bed"],
 };
 /* read-and-pick: [sentence, right picture, [look-alike wrong pictures]] */
 const PICS_SENT = {
   a:[["a cat in a box","🐱📦",["🐶📦","🐱🛏️"]], ["a dog on a bed","🐶🛏️",["🐱🛏️","🐶📦"]],
      ["a hen and an egg","🐔🥚",["🐸🥚","🐔🐟"]], ["a fox and a dog","🦊🐶",["🦊🐱","🐷🐶"]],
      ["a frog and a duck","🐸🦆",["🐸🐔","🐷🦆"]], ["a bug on a bed","🐛🛏️",["🐛📦","🐸🛏️"]],
-     ["a cat and a rat","🐱🐀",["🐱🐶","🐶🐀"]], ["a pig and a hen","🐷🐔",["🐷🐮","🐸🐔"]]],
+     ["a cat and a rat","🐱🐀",["🐱🐶","🐶🐀"]], ["a pig and a hen","🐷🐔",["🐷🐮","🐸🐔"]],
+     ["two pigs","🐷🐷",["🐷","🐷🐷🐷"]]],
   b:[["a goat in a boat","🐐⛵",["🐐🚗","🐑⛵"]], ["a bee on a tree","🐝🌳",["🐝🌸","🐞🌳"]],
      ["a snake and a cake","🐍🎂",["🐍🍎","🐌🎂"]], ["three dogs","🐶🐶🐶",["🐶","🐶🐶"]],
      ["a bee in the rain","🐝🌧️",["🐝☀️","🐞🌧️"]], ["the moon and a star","🌙⭐",["☀️⭐","🌙☁️"]],
      ["a girl on a bike","👧🚲",["👦🚲","👧🚗"]], ["a cow in the snow","🐮❄️",["🐮☀️","🐷❄️"]],
      ["the boy has a toy","👦🧸",["👧🧸","👦🍎"]]],
+  c:[["a fish on a dish","🐟🍽️",["🐟🪣","🐸🍽️"]], ["a crab on the sand","🦀🏖️",["🦀🌳","🐢🏖️"]],
+     ["a chick and a duck","🐤🦆",["🐤🐸","🐔🦆"]], ["the king has a ring","🤴💍",["🤴🎂","👸💍"]],
+     ["a ship on the sea","🚢🌊",["🚗🌊","🚢❄️"]], ["a frog and a fish","🐸🐟",["🐸🐔","🦆🐟"]],
+     ["she has a shell","👧🐚",["👦🐚","👧🍎"]], ["two ducks","🦆🦆",["🦆","🦆🦆🦆"]]],
+  boss:[["a duck and a bee","🦆🐝",["🦆🐛","🐸🐝"]], ["two cats and a dog","🐱🐱🐶",["🐱🐶🐶","🐱🐱🐷"]],
+        ["a sheep in the snow","🐑❄️",["🐑☀️","🐮❄️"]], ["a man in a car","👨🚗",["👨🚲","👧🚗"]],
+        ["the cake is on the plate","🎂🍽️",["🍕🍽️","🎂📦"]]],
 };
 
 const ZONES = [
@@ -214,10 +226,11 @@ const ZONES = [
     { name:"จับผีเสื้อ s / z", focus:"ซ หรือ ซ สั่น", tip:"s เสียงงู ssss · z เสียงผึ้ง zzzz คอสั่น", mode:"flies", strict:true, pairs:EAR.sz },
     { name:"จับผีเสื้อ ท้าย n / l", focus:"น หรือ ล ท้ายคำ", tip:"l ท้ายคำ ลิ้นแตะค้างไว้ ไม่ใช่ น", mode:"flies", strict:true, pairs:EAR.nl },
     { name:"จับผีเสื้อ สั้น / ยาว", focus:"มี magic e ไหม", tip:"มี e ท้ายคำ สระจะยาว: cap → cape", mode:"flies", strict:true, pairs:EAR.magic },
-    { name:"จับผีเสื้อ เสียงท้าย", focus:"มีหรือไม่มีเสียงท้าย", tip:"ฟังตอนจบคำให้ดี bee กับ beet ต่างกัน", mode:"flies", strict:true, pairs:EAR.final },
-    { name:"พูดคู่เสียง", focus:"อ่านให้สองคำต่างกัน", tip:"ดูตัวกรอบเหลือง แล้วทำปากให้ต่าง", mode:"read", strict:true,
-      words:["rock","lock","thin","tin","vet","wet","ship","sheep","cap","cup","pin","pill"] },
-    { name:"เสียงท้ายห้ามหาย", focus:"มี/ไม่มีเสียงท้าย", tip:"อ่านเสียงท้ายให้ชัด", mode:"read", strict:true, words:["bee","beef","see","seed","car","card","star","start","row","rope"] },
+    { name:"จับผีเสื้อ เสียงท้าย", focus:"มีหรือไม่มีเสียงท้าย", tip:"ฟังตอนจบคำให้ดี bee กับ beef ต่างกัน", mode:"flies", strict:true, pairs:EAR.final },
+    { name:"พูดคู่เสียง", focus:"อ่านให้สองคำต่างกัน", tip:"อ่านเป็นคู่ ทำปากให้สองคำต่างกัน", mode:"read", strict:true,
+      words:["road","load","free","three","vest","west","sheep","ship","bag","bug"] },
+    { name:"เสียงท้ายห้ามหาย", focus:"p/t · g/ck · d/t ท้ายคำ", tip:"เสียงท้ายต่างกันนิดเดียว อ่านให้ชัด: cap กับ cat", mode:"read", strict:true,
+      words:["cap","cat","bag","back","pig","pick","bed","bet","dog","dock"] },
     { name:"บอสฝึกหู", focus:"คู่เสียงผสมทั้งโซน", tip:"จับผีเสื้อให้ครบเพื่อรับถ้วย", mode:"flies", strict:true, boss:true, pairs:Object.values(EAR).flat() },
   ]},
   { name:"อ่านวลีและประโยค", desc:"คำพิเศษ · วลีสั้น · ประโยค · อ่านแล้วเลือกรูป", levels:[
@@ -230,11 +243,12 @@ const ZONES = [
     { name:"อ่านแล้วเลือกรูป 1", focus:"อ่านเอง แล้วแตะรูปที่ตรง", tip:"อ่านให้ครบทุกคำก่อนเลือกรูป", mode:"pics", items:PICS_SENT.a },
     { name:"ประโยคสระสั้น", focus:"ประโยคคำ 3 ตัว", tip:"ชี้นิ้วทีละคำ แล้วอ่านให้ลื่น", mode:"read", phrase:true, words:SENT.short },
     { name:"ประโยคเสียงคู่ & ควบ", focus:"sh ch th · ควบกล้ำ · ng", tip:"ระวังเสียงคู่และเสียงควบ", mode:"read", phrase:true, words:SENT.digraph },
+    { name:"อ่านแล้วเลือกรูป 2", focus:"เสียงคู่ & ควบ", tip:"รูปที่คล้ายกันหลอกตา อ่านให้ครบนะ", mode:"pics", items:PICS_SENT.c },
     { name:"ประโยคสระยาว", focus:"magic e · ee · oa · igh · oy", tip:"มองหาสระยาวในแต่ละคำ", mode:"read", phrase:true, words:SENT.long },
-    { name:"อ่านแล้วเลือกรูป 2", focus:"อ่านเอง แล้วแตะรูปที่ตรง", tip:"รูปที่คล้ายกันหลอกตา อ่านให้ครบนะ", mode:"pics", items:PICS_SENT.b },
+    { name:"อ่านแล้วเลือกรูป 3", focus:"สระยาว", tip:"รูปที่คล้ายกันหลอกตา อ่านให้ครบนะ", mode:"pics", items:PICS_SENT.b },
     { name:"ประโยคคำพิเศษ", focus:"ประโยคที่มีคำพิเศษ", tip:"คำพิเศษอ่านทั้งคำ คำอื่นสะกดได้", mode:"read", phrase:true, words:SENT.tricky },
-    { name:"บอสประโยค", focus:"ประโยคผสมทั้งโซน", tip:"อ่านให้ครบเพื่อรับถ้วย", mode:"read", phrase:true, boss:true,
-      words:[...SENT.phrase, ...SENT.short, ...SENT.digraph, ...SENT.long, ...SENT.tricky] },
+    { name:"บอสประโยค", focus:"ประโยคใหม่ + เลือกรูป", tip:"ประโยคใหม่ทั้งหมด อ่านให้ครบเพื่อรับถ้วย", mode:"mix", phrase:true, boss:true,
+      words:SENT.boss, items:PICS_SENT.boss },
   ]},
 ];
 
@@ -243,7 +257,7 @@ const TRICKY = {are:"อาร์", of:"อัฟ (v สั่น)", do:"ดู"
 
 const PICS = {
   sat:"🪑",tap:"🚰",pat:"🤚",pin:"📌",tin:"🥫",nap:"😴",map:"🗺️",dog:"🐶",cat:"🐱",sun:"☀️",bus:"🚌",hen:"🐔",net:"🥅",
-  hat:"🎩",mat:"🧘",cap:"🧢",tag:"🏷️",bag:"👜",rag:"🧽",rat:"🐀",ran:"🏃",man:"👨",
+  hat:"🎩",mat:"🧘",cap:"🧢",tag:"🏷️",bag:"👜",rat:"🐀",ran:"🏃",man:"👨",
   pen:"🖊️",ten:"🔟",men:"👬",met:"🤝",wet:"💦",jet:"✈️",pet:"🐕",peg:"📎",leg:"🦵",beg:"🙏",
   pig:"🐷",big:"🐘",dig:"⛏️",dip:"🥣",lip:"👄",hip:"💃",hit:"🏏",sit:"🪑",pit:"🕳️",win:"🏆",
   log:"🪵",fog:"🌫️",hog:"🐗",hot:"🔥",pot:"🍲",dot:"⚫",not:"🚫",hop:"🐇",top:"🔝",mop:"🧹",pop:"🎈",
@@ -255,6 +269,7 @@ const PICS = {
   sing:"🎤",ring:"💍",king:"🤴",wing:"🪽",wink:"😉",pink:"🩷",sink:"🚰",sank:"⚓",bank:"🏦",bang:"💥",hang:"🧥",song:"🎵",
   hand:"✋",sand:"🏖️",band:"🎺",bend:"↪️",send:"📤",tent:"⛺",test:"📝",nest:"🪺",best:"🥇",jump:"🦘",lamp:"💡",milk:"🥛",
   bell:"🔔",well:"🪣",tell:"🗣️",hill:"⛰️",fill:"🫗",doll:"🪆",kiss:"💋",miss:"🎯",mess:"🧦",puff:"💨",off:"📴",buzz:"🐝",
+  zip:"🤐",ice:"🧊",eyes:"👀",prize:"🏆",price:"🏷️",back:"🔙",pick:"⛏️",dock:"⚓",free:"🆓",
   box:"📦",fox:"🦊",ox:"🐂",fix:"🔧",mix:"🥣",six:"6️⃣",wax:"🕯️",sax:"🎷",
   bed:"🛏️",cats:"🐱🐱",caps:"🧢🧢",ducks:"🦆🦆",dogs:"🐶🐶",beds:"🛏️🛏️",pens:"🖊️🖊️",
   bat:"🦇",bet:"🤝",set:"🍽️",tan:"🏖️",rock:"🪨",lock:"🔒",rip:"✂️",red:"🔴",led:"💡",lag:"🐢",rid:"🧹",lid:"🫙",
@@ -289,12 +304,17 @@ const SHOP = [
   {slot:"face", ic:"🕶️", nm:"แว่นกันแดด", price:180}, {slot:"face", ic:"👓", nm:"แว่นเรียนเก่ง", price:280}, {slot:"face", ic:"🥽", nm:"แว่นดำน้ำ", price:450},
   {slot:"pond", ic:"🪷", nm:"ดอกบัว", price:80}, {slot:"pond", ic:"🦆", nm:"เป็ดน้อย", price:160}, {slot:"pond", ic:"🐢", nm:"เต่า", price:260},
   {slot:"pond", ic:"🦋", nm:"ผีเสื้อ", price:380}, {slot:"pond", ic:"🌈", nm:"รุ้ง", price:550}, {slot:"pond", ic:"⛲", nm:"น้ำพุ", price:800},
-  {slot:"pond", ic:"🐉", nm:"มังกรเฝ้าบึง", price:1500}
+  {slot:"pond", ic:"🐉", nm:"มังกรเฝ้าบึง", price:1500},
+  {slot:"face", ic:"🤿", nm:"ชุดดำน้ำ", price:900}, {slot:"hat", ic:"🦄", nm:"เขายูนิคอร์น", price:2000},
+  {slot:"pond", ic:"🏰", nm:"ปราสาท", price:2500}, {slot:"pond", ic:"🚀", nm:"จรวด", price:3500}, {slot:"pond", ic:"🌋", nm:"ภูเขาไฟ", price:5000}
 ];
 const COIN = {word:5, first:2, combo:5, star:5, boss:40};
 const DAILY_GOAL = 10;
 
 // praise the effort, not the child · misses blame the frog's ears, never the child
 const PRAISE = ["ตั้งใจอ่านดีมาก!","ค่อยๆ สะกดจนอ่านได้ เยี่ยม!","ไม่ยอมแพ้เลย สุดยอด!","อ่านออกเสียงชัดมาก!","ใช้เสียงที่เรียนมาได้เก่งมาก!","Great try!","You did it!"];
+const PRAISE_EAR  = ["หูไวมาก!","ฟังเก่งมาก!","หูดีสุดๆ!","จับถูกตัวเลย!","ฟังออกแล้ว เยี่ยม!"];
+const PRAISE_PICS = ["อ่านแล้วเข้าใจเลย เก่งมาก!","อ่านครบทุกคำ เยี่ยม!","เลือกถูกรูปเลย!","อ่านเข้าใจ สุดยอด!"];
+const EN_PRAISE_EAR = ["Good listening!","Great ears!","You got it!","Yay!"];
 const EN_PRAISE = ["Great job!","You did it!","Well done!","Nice reading!","Yay!"];
 const RETRY = ["ลองอีกครั้งนะ ค่อยๆ อ่าน","ฟังเต่า 🐢 แล้วพูดตามกันนะ","อ่านพร้อมกันกับผู้ใหญ่ได้เลย","หูกบอาจไม่ได้ยินชัด ลองพูดดังๆ อีกทีนะ"];

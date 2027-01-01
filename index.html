@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hoppy Phonics – กบน้อยหัดอ่าน</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐸</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Mitr:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -65,13 +66,26 @@
   .homefoot{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
 
   /* ---------- Play ---------- */
-  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .topbar{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:nowrap}
   .iconbtn{background:#fff;border-radius:14px;padding:10px 14px;font-size:16px;box-shadow:0 3px 0 #cfe3d8;min-height:46px}
-  .topbar .title{flex:1;min-width:160px}
-  .topbar .title b{display:block;font-weight:500;font-size:17px}
+  .topbar .title{flex:1;min-width:0}
+  .topbar .title b,.topbar .title span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar .title b{font-weight:500;font-size:17px}
   .topbar .title span{color:var(--muted);font-size:14px}
+  .topbar .pill,.topbar .count,.topbar .iconbtn{flex:none}
+  @media (max-width:520px){ .topbar .title b{font-size:15px} .topbar .title span{font-size:12px} .topbar .pill{padding:8px 10px} }
   .count{font-family:"Baloo 2";font-size:22px;color:var(--deep)}
-  .streak{font-size:16px;background:#fff1e0;border-radius:999px;padding:6px 12px;display:none}
+  .pondhud{position:absolute;left:12px;top:10px;z-index:4;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
+  .streak{font-size:15px;background:#fff1e0;border-radius:999px;padding:2px 10px;display:none}
+  .hearts{font-size:15px;background:#ffe9ec;border-radius:999px;padding:2px 10px;display:none;letter-spacing:1px}
+  .hearts.show{display:inline-block}
+  .hearts.hit{animation:shake .45s}
+  .croc{position:absolute;right:46px;bottom:-4px;font-size:28px;z-index:2;display:none;animation:bob 2.2s ease-in-out infinite}
+  .pond.bosspond .croc{display:block}
+  .pond.bosspond .decor{right:84px}
+  .croc.snap{animation:snap .5s ease}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @keyframes snap{0%,100%{transform:scale(1)}40%{transform:scale(1.35) rotate(-8deg)}70%{transform:scale(.95)}}
   .streak.show{display:inline-block;animation:pop .4s}
 
   .pond{position:relative;height:92px;margin:6px 0 16px;border-radius:24px;background:linear-gradient(180deg,#9fd8ef,#7cc7e4);overflow:hidden;box-shadow:inset 0 -8px 0 rgba(0,0,0,.06)}
@@ -98,6 +112,11 @@
   .wgrp{display:flex;gap:8px;flex-wrap:nowrap;flex:none}
   .tile{font-family:"Baloo 2";font-weight:800;font-size:1em;line-height:1;min-width:.9em;padding:.13em .16em .04em;border-radius:.22em;background:#fff;border:4px solid #e3efe8;position:relative;transition:transform .25s,background .25s,border-color .25s;cursor:pointer;flex:none}
   .tile .th{position:absolute;bottom:-25px;left:50%;transform:translateX(-50%);font:400 15px "Mitr";color:var(--muted);white-space:nowrap}
+  /* sentences: one box per word so word boundaries are obvious */
+  .tile.chunk{padding:.12em .24em .04em;letter-spacing:.01em}
+  .chunk span.v,.chunk span.long{color:var(--vowel)} .chunk span.team{color:var(--team)} .chunk span.dg{color:var(--digraph)}
+  .chunk span.silent{color:#b8c4c0} .tile.chunk.word{color:#c0398a}
+  .tiles.sent{column-gap:.42em}
   .tile.v,.tile.long{color:var(--vowel)}
   .tile.long::after{content:"";position:absolute;top:.07em;left:22%;right:22%;height:5px;border-radius:3px;background:var(--vowel)}
   .tile.team{color:var(--team)} .tile.dg{color:var(--digraph)}
@@ -151,12 +170,17 @@
   .bigplay:active{transform:translateY(4px);box-shadow:0 3px 0 #e0a800}
   .choices{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:20px 0 6px}
   .choice{font-family:"Baloo 2";font-weight:800;font-size:60px;min-width:108px;height:108px;padding:0 14px;border-radius:24px;background:#fff;border:4px solid #e3efe8;box-shadow:0 5px 0 #d3e6dc;line-height:1}
-  .m-flies .choice{font-size:40px;min-width:150px}
+  .m-flies .choice{font-size:40px;min-width:150px;animation:drift 2.6s ease-in-out infinite}
+  .m-flies .choice:nth-child(2){animation-delay:-.9s;animation-duration:3s}
+  .m-flies .choice:nth-child(3){animation-delay:-1.7s;animation-duration:2.3s}
+  .m-flies .choice.right,.m-flies .choice.wrongpick{animation-play-state:paused}
+  @keyframes drift{0%,100%{transform:translate(0,0) rotate(0)}30%{transform:translate(4px,-9px) rotate(2deg)}65%{transform:translate(-4px,-4px) rotate(-2deg)}}
   .m-flies .choice::before{content:"🦋";display:block;font-size:26px;margin-bottom:2px;animation:flutter 1.2s ease-in-out infinite}
   @keyframes flutter{0%,100%{transform:translateY(0) scaleX(1)}25%{transform:translateY(-3px) scaleX(.7)}50%{transform:translateY(-5px) scaleX(1)}75%{transform:translateY(-2px) scaleX(.7)}}
   .choice:active{transform:translateY(3px)}
   .choice.right{border-color:var(--leaf);background:#e6fff0}
   .choice.wrongpick{border-color:var(--amber);background:#fff6e5;animation:shake .4s;opacity:.55}
+  .m-flies .choice.wrongpick{animation:shake .4s}
   .slots{display:flex;gap:8px;justify-content:center;margin:14px 0 8px;font-size:72px}
   .slot{font-family:"Baloo 2";font-weight:800;min-width:.9em;height:1.2em;line-height:1.15;border-radius:.2em;border:4px dashed #b9cfc4;background:#fff;padding:0 .12em}
   .slot.filled{border-style:solid;border-color:var(--leaf);background:#e6fff0}
@@ -274,7 +298,6 @@
   <div class="topbar">
     <button class="iconbtn" id="backBtn">← กลับ</button>
     <div class="title"><b id="lvlName"></b><span id="lvlTip"></span></div>
-    <span class="streak" id="streak"></span>
     <div class="pill">🪙 <b class="coinTxt">0</b></div>
     <div class="count en" id="count"></div>
   </div>
@@ -283,11 +306,13 @@
     <span class="fishy">🐟</span>
     <span class="fishy" style="animation-delay:-7s;animation-duration:17s;bottom:56px">🐠</span>
     <span class="decor" id="decor"></span>
+    <span class="croc" id="croc">🐊</span>
     <div class="pads" id="pads"></div>
     <div class="frogger frogwrap" id="frogger">🐸<span class="hat"></span><span class="face"></span></div>
   </div>
 
   <div class="card m-read" id="card">
+    <div class="pondhud"><span class="hearts" id="hearts"></span><span class="streak" id="streak"></span></div>
     <div class="goldtag">✨ คำทองคำ! ได้เหรียญ x2</div>
     <div class="picture hidden" id="picture"></div>
 
@@ -324,13 +349,6 @@
       <div class="extra" id="extra">
         <button class="hold" id="passBtn">👍 ผู้ปกครองให้ผ่าน (กดค้าง)</button>
         <button id="skipBtn">⏭ ข้ามไปก่อน</button>
-      </div>
-      <div class="legend">
-        <span><i style="background:var(--vowel)"></i>สระ (ขีดบน = เสียงยาว)</span>
-        <span><i style="background:var(--digraph)"></i>2 ตัว 1 เสียง</span>
-        <span><i style="background:var(--team)"></i>สระคู่ / สระ + r</span>
-        <span><i style="background:var(--sun)"></i>ตัวที่เปลี่ยน</span>
-        <span>👆 แตะตัวอักษรเพื่อฟังเสียง</span>
       </div>
     </div>
   </div>
@@ -409,6 +427,15 @@
       <div class="row" style="justify-content:flex-start">
         <button class="soft" id="recBtn">🎙️ อัดเสียงเอง</button>
         <button class="soft" id="resetBtn">↺ ล้างความคืบหน้า</button>
+      </div>
+      <div><b style="font-weight:500">สีของตัวอักษรในเกม</b> (อธิบายให้เด็กฟังได้)
+      <div class="legend" style="justify-content:flex-start;margin-top:6px">
+        <span><i style="background:var(--vowel)"></i>สระ (ขีดบน = เสียงยาว)</span>
+        <span><i style="background:var(--digraph)"></i>2 ตัว 1 เสียง</span>
+        <span><i style="background:var(--team)"></i>สระคู่ / สระ + r</span>
+        <span><i style="background:var(--sun)"></i>ตัวที่เปลี่ยน</span>
+        <span>👆 แตะตัวอักษรเพื่อฟังเสียง</span>
+      </div>
       </div>
       <p style="color:var(--muted);font-size:14px;margin:4px 0 0">💡 นั่งเล่นด้วยกัน ชมความพยายามมากกว่าความถูกต้อง ถ้าเกมฟังผิด บอกเด็กว่า “หูกบไม่ค่อยดี” แล้วกด ✔ ให้ได้เลย</p>
       <p style="color:var(--muted);font-size:12px;margin:6px 0 0">🔊 เสียงพยัญชนะตัดจากไฟล์เสียง IPA บน Wikimedia Commons (ผู้อัด: Peter Isotalo, Erutuon และผู้ร่วมสร้างคนอื่น) สัญญาอนุญาต <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a> / public domain · ตัดเฉพาะช่วงพยัญชนะ และเติมเสียงลมให้ p t k · <a href="CREDITS.md" target="_blank" rel="noopener">รายละเอียด</a></p>
@@ -602,22 +629,40 @@ function pickVoices(){
   const vs=speechSynthesis.getVoices();
   const en=vs.filter(v=>/^en[-_]/i.test(v.lang));
   voiceEN = en.find(v=>/samantha|google us|jenny|aria/i.test(v.name)) || en.find(v=>/en-US/i.test(v.lang)) || en[0] || null;
-  voiceTH = vs.find(v=>/^th/i.test(v.lang)) || null;
+  const th=vs.filter(v=>/^th/i.test(v.lang));
+  // prefer natural/neural voices; the default compact voice sounds robotic
+  voiceTH = th.find(v=>/natural|online|premium|enhanced|premwadee|niwat|achara/i.test(v.name))
+         || th.find(v=>/google/i.test(v.name)) || th[0] || null;
 }
 if("speechSynthesis" in window){ pickVoices(); speechSynthesis.onvoiceschanged=pickVoices; }
-function speak(text, rate, voice, lang){
+function speak(text, rate, voice, lang, pitch=1.1){
   if(!("speechSynthesis" in window)) return Promise.resolve();
   stopListening(); speechSynthesis.cancel();
   return new Promise(res=>{
     const u=new SpeechSynthesisUtterance(text);
-    u.lang=lang; u.rate=rate; u.pitch=1.1; if(voice) u.voice=voice;
+    u.lang=lang; u.rate=rate; u.pitch=pitch; if(voice) u.voice=voice;
     let done=false; const fin=()=>{ if(!done){done=true;res();} };
     u.onend=fin; u.onerror=fin; setTimeout(fin, 2500+text.length*220);
     speechSynthesis.speak(u);
   });
 }
 const say = (text, rate=.8) => speak(text, rate, voiceEN, "en-US");
-const sayTH = text => (settings.thai && voiceTH) ? speak(text.replace(/<[^>]+>/g,""), 1, voiceTH, "th-TH") : Promise.resolve();
+function sayTH(text){
+  if(!settings.thai || !text) return Promise.resolve();
+  const k="th:"+text;
+  if(REC[k]){ stopListening(); if("speechSynthesis" in window) speechSynthesis.cancel(); return playURL(REC[k]); }   // parent's own voice
+  return voiceTH ? speak(text.replace(/<[^>]+>/g,""), .95, voiceTH, "th-TH", 1) : Promise.resolve();
+}
+/* Thai lines the game speaks; parents can record each one in the recorder */
+const WIN_MSG = {
+  read:["ตั้งใจอ่านทุกคำเลย เยี่ยมมาก!","ไม่ยอมแพ้เลย เก่งมาก! เล่นอีกรอบคำจะสลับใหม่นะ","อ่านจนจบด่าน สุดยอด! คำที่ข้ามไว้ลองใหม่ได้ในทบทวน"],
+  ear:["หูไวมาก ฟังถูกเกือบทุกคำเลย!","ฟังเก่งขึ้นแล้ว เล่นอีกรอบจะยิ่งเก่งนะ","ฟังจนจบด่าน สุดยอด! ลองอีกรอบนะ"],
+  pics:["อ่านแล้วเข้าใจทุกประโยคเลย เยี่ยมมาก!","อ่านเก่งมาก! อ่านให้ครบทุกคำก่อนเลือกนะ","อ่านจนจบด่าน สุดยอด! ลองอีกรอบนะ"],
+};
+const BOSS_LOSE = "เกือบชนะบอสแล้ว! ต้องตอบถูกตั้งแต่ครั้งแรกเกือบทุกข้อ ถึงจะได้ถ้วย ลองอีกรอบนะ";
+const BOSS_INTRO = {flies:"ด่านบอส! จระเข้มีหัวใจ 3 ดวง ฟังให้ดี แล้วจับผีเสื้อให้ถูก", read:"ด่านบอส! อ่านประโยคใหม่ให้ครบ แล้วรับถ้วยรางวัล"};
+const MIC_PROMPT = "กดไมค์ แล้วอ่านคำนี้ดังๆ นะ";
+const THAI_LINES = [...WIN_MSG.read, ...WIN_MSG.ear, ...WIN_MSG.pics, BOSS_LOSE, BOSS_INTRO.flies, BOSS_INTRO.read, MIC_PROMPT];
 
 const REC = {};
 let db=null;
@@ -732,9 +777,14 @@ function bumpDaily(){
   daily.words++;
   if(daily.words>=DAILY_GOAL && !daily.chest){
     daily.chest=true; wallet.coins+=30; saveWallet();
-    later(()=>{ $("#chestMsg").innerHTML="ได้ 🪙 30 เหรียญ<br>พรุ่งนี้มาเปิดหีบใหม่นะ!"; $("#chestBox").classList.add("show"); sfx.win(); confetti(50); }, 1500);
+    S.chestPending=true;              // shown after the level ends, so it never covers a word
+
   }
   store.set("hoppy3-daily",daily);
+}
+function showChest(){
+  if(!S.chestPending) return; S.chestPending=false;
+  $("#chestMsg").innerHTML="ได้ 🪙 30 เหรียญ<br>พรุ่งนี้มาเปิดหีบใหม่นะ!"; $("#chestBox").classList.add("show"); sfx.win(); confetti(50);
 }
 function renderDaily(){
   if(daily.date!==today()) daily={date:today(), words:0, chest:false};
@@ -769,7 +819,7 @@ function renderHome(){
     Z.levels.forEach(L=>{
       const open=unlocked(L), b=document.createElement("button");
       b.className="lvl"+(open?"":" locked")+(L.boss?" boss":"")+(nxt===L?" next":"");
-      const icon = L.boss ? "🐊" : {tap:"👂",flies:"🦋",build:"🧩",read:"🎤",pics:"🖼️"}[L.mode];
+      const icon = L.boss ? "🐊" : {tap:"👂",flies:"🦋",build:"🧩",read:settings.noMic?"📖":"🎤",pics:"🖼️",mix:"📖"}[L.mode];
       const sample = L.mode==="tap" ? L.letters.split("").join(" ") : L.boss ? "คำผสมทั้งโซน" : L.pairs ? L.pairs.slice(0,2).map(p=>p.join("/")).join(" · ") : L.items ? L.items[0][0]+" …" : (L.words||[]).slice(0,3).join(" · ")+" …";
       b.innerHTML=`<div class="num">${open?icon:"🔒"}</div><div class="stars">${progress[L.id]?starText(progress[L.id]):""}</div>
         <h3>${L.name}</h3><div class="focus">${L.focus}</div><div class="sample">${sample}</div>`;
@@ -797,11 +847,12 @@ function chainShuffle(words){
 function startLevel(L, replay=false){
   stopListening(); if("speechSynthesis" in window) speechSynthesis.cancel();
   S.token++;
-  Object.assign(S,{L, idx:0, misses:0, totalMiss:0, skips:0, streak:0, earned:0, locked:false, prevTiles:null, attempted:false, requeued:new Set()});
+  Object.assign(S,{L, idx:0, misses:0, totalMiss:0, skips:0, streak:0, earned:0, locked:false, prevTiles:null, attempted:false, requeued:new Set(), firstOK:0, hearts:3});
   if(!S.playStart) S.playStart=Date.now();
   if(L.mode==="tap") S.items=shuffle(L.letters.split(""));
-  else if(L.mode==="flies") S.items=shuffle(L.pairs).slice(0, L.boss?10:99).map(p=>({pair:p, target:pickOne(p)}));
-  else if(L.mode==="pics") S.items=shuffle(L.items).map(([s,a,d])=>({target:s, pic:a, wrong:d}));
+  else if(L.mode==="flies") S.items=earItems(L.pairs, L.boss);
+  else if(L.mode==="pics") S.items=shuffle(L.items).map(picItem);
+  else if(L.mode==="mix") S.items=shuffle([...shuffle(L.words).slice(0,7), ...shuffle(L.items).slice(0,3).map(picItem)]);
   else if(L.boss) S.items=shuffle(L.words || zoneReadWords(L.zi)).slice(0,10);
   else if(L.review) S.items=shuffle(L.words);
   else S.items = (replay || progress[L.id]) ? (L.phrase||L.tricky ? shuffle(L.words) : chainShuffle(L.words)) : [...L.words];
@@ -809,12 +860,44 @@ function startLevel(L, replay=false){
   S.golden = L.review ? new Set() : new Set(shuffle(S.items.map((_,i)=>i).slice(1)).slice(0,nGold));
   $("#lvlName").textContent = L.review ? "🔁 ทบทวนคำที่เคยพลาด" : `โซน ${L.zi+1} · ${L.name}`;
   $("#lvlTip").textContent=L.tip||"";
-  $("#card").className="card m-"+(L.mode==="flies"?"flies":L.mode);
+  $("#card").className="card m-"+(L.mode==="mix"?"read":L.mode);
+  $("#slowBtn").style.display = L.tricky ? "none" : "";          // tricky words are read whole, not sounded out
+  $(".pond").classList.toggle("bosspond", !!L.boss);
   buildPads();
-  updateStreak();
+  updateStreak(); renderHearts();
   show("play"); $("#winBox").classList.remove("show"); refreshWallet();
   requestAnimationFrame(()=>{ placeFrog(false); showItem(); });
-  if(L.li===0 || L.boss) sayTH(L.boss ? (L.mode==="flies" ? "ด่านบอส! จับผีเสื้อให้ครบ แล้วรับถ้วยรางวัล" : "ด่านบอส! อ่านให้ครบ แล้วรับถ้วยรางวัล") : (L.tip||""));
+  if(L.li===0 || L.boss) sayTH(L.boss ? (L.mode==="flies" ? BOSS_INTRO.flies : BOSS_INTRO.read) : (L.tip||""));
+}
+const picItem = ([s,a,d]) => ({target:s, pic:a, wrong:d});
+/* every word of every pair is asked once; the same pair is never asked twice in a row */
+function earItems(pairs, boss){
+  const all=pairs.flatMap(p=>p.map(t=>({pair:p, target:t})));
+  let items;
+  for(let tries=0;tries<60;tries++){
+    items=shuffle(all); if(boss) items=items.slice(0,12);
+    if(items.every((x,i)=>i===0 || x.pair!==items[i-1].pair)) break;
+  }
+  return items;
+}
+function curMode(){
+  if(S.L.mode!=="mix") return S.L.mode;
+  const c=current(); return c && typeof c==="object" && c.pic ? "pics" : "read";
+}
+function renderHearts(hit){
+  const h=$("#hearts");
+  h.classList.toggle("show", !!S.L.boss);
+  if(!S.L.boss) return;
+  h.textContent="❤️".repeat(S.hearts)+"🤍".repeat(3-S.hearts);
+  if(hit){ h.classList.remove("hit"); void h.offsetWidth; h.classList.add("hit");
+    const c=$("#croc"); c.classList.remove("snap"); void c.offsetWidth; c.classList.add("snap"); }
+}
+/* boss: a miss costs a heart; with no hearts left the crocodile takes a bite, hearts refill and the child tries that item again */
+function loseHeart(){
+  if(!S.L.boss) return "";
+  S.hearts--;
+  if(S.hearts<=0){ S.hearts=3; renderHearts(true); return " · 🐊 งับ! หัวใจหมด ได้หัวใจคืน ลองข้อนี้ใหม่นะ"; }
+  renderHearts(true); return "";
 }
 function buildPads(){
   const pads=$("#pads"); pads.innerHTML="";
@@ -842,26 +925,35 @@ function showItem(){
   S.misses=0; S.locked=false; S.attempted=false;
   $("#count").textContent=`${S.idx+1}/${S.items.length}`;
   $("#extra").classList.remove("show");
+  if(S.L.mode==="mix") $("#card").className="card m-"+curMode();
   $("#card").classList.toggle("golden", S.golden.has(S.idx));
   $("#picture").classList.add("hidden");
   $("#tapPlay").classList.remove("hide");
-  if(S.L.mode==="tap") return showTap();
-  if(S.L.mode==="flies") return showFlies();
-  if(S.L.mode==="pics") return showPics();
-  if(S.L.mode==="build") return showBuild();
+  const m=curMode();
+  if(m==="tap") return showTap();
+  if(m==="flies") return showFlies();
+  if(m==="pics") return showPics();
+  if(m==="build") return showBuild();
   renderWordTiles();
   $("#hearBtn").classList.add("hide");          // read first, listen later
   if(S.L.showPic){ $("#picture").textContent=PICS[currentWord()]||""; $("#picture").classList.remove("hidden"); }
   const first = S.idx===0;
-  const what = currentWord().includes(" ") ? "ประโยคนี้" : "คำนี้";
+  const nw = currentWord().split(" ").length;
+  const what = nw>2 ? "ประโยคนี้" : nw===2 ? "สองคำนี้" : "คำนี้";
   const base = settings.noMic ? `อ่าน${what}ให้ผู้ใหญ่ฟังนะ 👂` : `กดไมค์ 🎤 แล้วอ่าน${what}ดังๆ`;
   bubble(first || !S.showedNew ? base : "คำใหม่! ตัวกรอบเหลืองเปลี่ยนเสียงไปแล้ว", "");
-  if(first && S.L.li===0 && !settings.noMic) later(()=>sayTH("กดไมค์ แล้วอ่านคำนี้ดังๆ นะ"), 1800);
+  if(first && S.L.li===0 && !settings.noMic) later(()=>sayTH(MIC_PROMPT), 1800);
+  if(settings.noMic) later(()=>{                     // keep the grown-up's ✔ / ↺ buttons on screen
+    const r=$("#judge").getBoundingClientRect();
+    if(r.bottom>window.innerHeight) window.scrollBy({top:r.bottom-window.innerHeight+12, behavior:"smooth"});
+  }, 120);
   if(SR && settings.auto && !settings.noMic) later(()=>{ if(!S.locked) listen(); }, 2500);
 }
 function renderWordTiles(){
   const w=currentWord(), box=$("#tiles");
   const words = w.split(" ");
+  const sent = words.length>1;
+  box.classList.toggle("sent", sent);
   const tilesAll=[]; box.innerHTML="";
   words.forEach((part,wi)=>{
     if(wi>0){ const g=document.createElement("span"); g.className="wgap"; box.appendChild(g); }
@@ -876,6 +968,15 @@ function renderWordTiles(){
   [...box.childNodes].forEach(n=>n.remove());
   words.forEach((part,wi)=>{
     const grp=document.createElement("span"); grp.className="wgrp"; box.appendChild(grp);
+    if(sent){                                 // a whole word in one box; letters keep their colours
+      const ts=tilesAll.filter(t=>t.wi===wi), el=document.createElement("div");
+      const whole = ts.length===1 && ts[0].whole;
+      el.className="tile en chunk"+(whole?" word":"");
+      el.innerHTML = (whole ? escapeHtml(part) : ts.map(t=>`<span class="${t.k}">${t.g}</span>`).join("")) + `<span class="th">${whole?ts[0].th:""}</span>`;
+      el.onclick=()=>tapWord(part, el);
+      grp.appendChild(el); gi+=ts.length;
+      return;
+    }
     tilesAll.filter(t=>t.wi===wi).forEach(t=>{
       const k=gi++;
       const el=document.createElement("div");
@@ -932,6 +1033,11 @@ async function sayStretched(withWord){
     }
     if(withWord!==false && (S.attempted || withWord===true)){ lightTiles(tiles.map((_,i)=>i)); await say(w,.65); }
   } finally { if(tok===S.token) lightTiles([]); S.busy=false; }
+}
+async function tapWord(part, el){
+  if(S.locked) return;
+  el.classList.add("peek","lit"); setTimeout(()=>el.classList.remove("peek","lit"),1600);
+  await say(part,.7);
 }
 async function tapTile(k){
   const t=S.prevTiles?.[k]; if(!t || t.k==="silent" || S.locked) return;
@@ -1024,7 +1130,9 @@ function pickLetter(c, btn){
 /* ---------- catch-the-butterfly listening mode (minimal pairs) ---------- */
 function showFlies(){
   const it=current();
-  const others=shuffle(S.L.pairs.flat().filter(w=>!it.pair.includes(w))).slice(0,1);
+  const pool=[...new Set(S.L.pairs.flat())].filter(w=>!it.pair.includes(w));
+  const best=Math.min(...pool.map(w=>lev(it.target,w)));
+  const others=shuffle(pool.filter(w=>lev(it.target,w)===best)).slice(0,1);   // the closest-sounding word, not a giveaway
   const opts=shuffle([...it.pair, ...others]);
   const box=$("#choices"); box.innerHTML="";
   opts.forEach(w=>{ const b=document.createElement("button"); b.className="choice en"; b.textContent=w; b.onclick=()=>pickFly(w,b); box.appendChild(b); });
@@ -1035,7 +1143,12 @@ function pickFly(w, btn){
   if(S.locked) return;
   const t=current().target;
   if(w===t){ btn.classList.add("right"); if(PICS[t]){ $("#picture").textContent=PICS[t]; $("#picture").classList.remove("hidden"); } correct(`<span class="heard">“${t}”</span>`); }
-  else { btn.classList.add("wrongpick"); btn.disabled=true; softMiss(); bubble(`นั่นคือ <span class="heard">${w}</span> ลองฟังอีกทีนะ`,"soft"); later(()=>say(t,.7),700); }
+  else {
+    btn.classList.add("wrongpick"); btn.disabled=true; softMiss();
+    bubble(`นั่นคือ <span class="heard">${w}</span> ฟังเทียบกันนะ 👂${loseHeart()}`,"soft");
+    const tok=S.token;
+    later(async()=>{ await say(w,.75); await sleep(500); if(tok===S.token && !S.locked){ bubble("แล้วคำที่ได้ยินคือตัวไหน? 🦋","soft"); await say(t,.7); } },650);
+  }
 }
 
 /* ---------- read-and-pick-the-picture mode (reading comprehension, no mic) ---------- */
@@ -1052,7 +1165,7 @@ function pickPic(e, btn){
   const it=current();
   if(e===it.pic){ btn.classList.add("right"); correct(`<span class="heard">“${it.target}”</span>`); }
   else { btn.classList.add("wrongpick"); btn.disabled=true; softMiss(); $("#tapPlay").classList.remove("hide");
-    bubble("ยังไม่ใช่ ลองอ่านทีละคำอีกทีนะ หรือกด 🔊 ฟัง","soft"); }
+    bubble("ยังไม่ใช่ ลองอ่านทีละคำอีกทีนะ หรือกด 🔊 ฟัง"+loseHeart(),"soft"); }
 }
 
 /* ---------- build-the-word mode (no mic needed) ---------- */
@@ -1092,8 +1205,10 @@ function softMiss(){ S.misses++; S.totalMiss++; S.streak=0; S.attempted=true; up
 function correct(extraHtml){
   if(S.locked) return; S.locked=true;
   stopListening();
-  const w=currentWord();
-  if(S.L.mode==="read"){
+  const w=currentWord(), m=curMode();
+  const ear = m==="flies" || m==="tap" || m==="build";
+  if(S.misses===0) S.firstOK++;
+  if(m==="read"){
     markTiles([],true);
     if(PICS[w]){ $("#picture").textContent=PICS[w]; $("#picture").classList.remove("hidden"); }
     extraHtml = `<span class="heard">“${w}”</span>`;
@@ -1101,7 +1216,7 @@ function correct(extraHtml){
   if(PICS[w] && !stickers.has(w)){ stickers.add(w); store.set("hoppy3-stickers",[...stickers]); extraHtml+=" · 📒 ได้สติกเกอร์ใหม่!"; }
   if(missed[w]){ if(S.misses===0){ missed[w]--; if(missed[w]<=0) delete missed[w]; } store.set("hoppy3-missed",missed); }
   sfx.good(); confetti(14);
-  later(()=>say(pickOne(EN_PRAISE),1), 350);
+  later(()=>say(pickOne(ear ? EN_PRAISE_EAR : EN_PRAISE),1), 350);
   later(()=>flyToFrog($("#picture")), 250);
   let coins = COIN.word + (S.misses===0 ? COIN.first : 0);
   S.streak = S.misses===0 ? S.streak+1 : 0;
@@ -1112,8 +1227,8 @@ function correct(extraHtml){
   addCoins(coins, $("#picture"));
   updateStreak(); bumpDaily();
   if(gold) showCombo("✨ x2 ทองคำ!"); else if(combo) showCombo(`🔥 ${S.streak} คำติด!`);
-  bubble(`✅ ${pickOne(PRAISE)} ${extraHtml||""}`,"ok");
-  later(advance, S.L.mode==="read" ? 1500 : 1700);
+  bubble(`✅ ${pickOne(ear ? PRAISE_EAR : m==="pics" ? PRAISE_PICS : PRAISE)} ${extraHtml||""}`,"ok");
+  later(advance, m==="read" ? 1500 : 1700);
 }
 function advance(){
   S.idx++; placeFrog(true);
@@ -1134,8 +1249,8 @@ function wrong(alts){
   if(S.misses===1){ missed[target]=(missed[target]||0)+1; store.set("hoppy3-missed",missed); }
   $("#card").classList.toggle("nohints", !hintsOn());
   $("#hearBtn").classList.remove("hide");
-  const tip = msg || RETRY[Math.min(S.misses-1,RETRY.length-1)];
-  bubble(`🐸 ${tip}${msg && S.misses>1 ? "" : ""}`,"soft");
+  const tip = msg || (target.includes(" ") ? "แตะคำที่อ่านไม่ได้ เพื่อฟังทีละคำนะ 👆" : RETRY[Math.min(S.misses-1,RETRY.length-1)]);
+  bubble(`🐸 ${tip}${loseHeart()}`,"soft");
   if(S.misses>=2) $("#extra").classList.add("show");
   if(S.misses===3) later(()=>sayStretched(true),700);
 }
@@ -1152,26 +1267,33 @@ function skipWord(){
   later(advance, 900);
 }
 function finish(){
-  const n=S.items.length;
+  const n=S.items.length, ratio=S.firstOK/n;
   let stars = 1;                                            // finished
-  if(S.skips===0) stars++;                                  // kept trying (no skips)
-  if(S.skips===0 && S.totalMiss<=Math.max(2,Math.floor(n/5))) stars++;
-  const bonus = stars*COIN.star + (S.L.boss?COIN.boss:0);
+  if(S.L.boss || S.L.mode!=="read"){                        // no skip button here: stars come from first-try answers
+    stars = ratio>=.9 ? 3 : ratio>=.7 ? 2 : 1;
+  } else {
+    if(S.skips===0) stars++;                                // kept trying (no skips)
+    if(S.skips===0 && S.totalMiss<=Math.max(2,Math.floor(n/5))) stars++;
+  }
+  const bossWon = S.L.boss && ratio>=.8;
+  const bonus = stars*COIN.star + (bossWon?COIN.boss:0);
   wallet.coins+=bonus; S.earned+=bonus; saveWallet();
   if(!S.L.review){ progress[S.L.id]=Math.max(progress[S.L.id]||0,stars); store.set("hoppy3-progress",progress); }
-  if(S.L.boss){ trophies[S.L.zi]=true; store.set("hoppy3-trophies",trophies); }
+  if(bossWon){ trophies[S.L.zi]=true; store.set("hoppy3-trophies",trophies); }
   sfx.win(); confetti(70);
   $("#winStars").innerHTML=[0,1,2].map(i=>`<span style="animation-delay:${.2+i*.25}s">${i<stars?"⭐":"☆"}</span>`).join("");
-  $("#winCoins").innerHTML=`ได้เหรียญ 🪙 <b>${S.earned}</b>${S.L.boss?" · 🏆 ได้ถ้วยรางวัลโซนนี้!":""}`;
-  const msg = stars===3?"ตั้งใจอ่านทุกคำเลย เยี่ยมมาก!": stars===2?"ไม่ยอมแพ้เลย เก่งมาก! เล่นอีกรอบคำจะสลับใหม่นะ":"อ่านจนจบด่าน สุดยอด! คำที่ข้ามไว้ลองใหม่ได้ในทบทวน";
+  $("#winCoins").innerHTML=`ได้เหรียญ 🪙 <b>${S.earned}</b>${bossWon?" · 🏆 ได้ถ้วยรางวัลโซนนี้!":S.L.boss?` · ถูกครั้งแรก ${S.firstOK}/${n}`:""}`;
+  const kind = ["flies","tap","build"].includes(S.L.mode) ? "ear" : S.L.mode==="pics" ? "pics" : "read";
+  const msg = S.L.boss && !bossWon ? BOSS_LOSE : WIN_MSG[kind][3-stars];
   $("#winMsg").textContent = msg;
   const next = S.L.review ? null : ALL[ALL.indexOf(S.L)+1];
   $("#nextBtn").style.display = next && unlocked(next) ? "" : "none";
   $("#againBtn").style.display = S.L.review ? "none" : "";
-  $("#winTitle").textContent = S.L.boss ? "ชนะบอสแล้ว! 🐊" : next ? "ข้ามบึงสำเร็จ!" : "เก่งมาก!";
+  $("#winTitle").textContent = bossWon ? "ชนะบอสแล้ว! 🐊" : S.L.boss ? "เกือบแล้ว! 🐊" : next ? "ข้ามบึงสำเร็จ!" : "เก่งมาก!";
   later(()=>{
     if(settings.brk && Date.now()-S.playStart > settings.brk*60000){ $("#breakBox").classList.add("show"); return; }
     $("#winBox").classList.add("show"); sayTH(msg);
+    if(S.chestPending) later(showChest, 1600);
   },500);
 }
 
@@ -1231,6 +1353,7 @@ function recUnits(){
     if(!rimes.has(r)) rimes.set(r, RIME_TH["-"+r] || t.slice(fv).map(x=>x.k==="silent"?"":x.th).join(""));
   }));
   groups.push(["ครอบครัวคำ (ใช้ตอนสะกดทีละเสียง)", [...rimes].sort().map(([r,th])=>["-"+r, th])]);
+  groups.unshift(["🗣️ คำชมภาษาไทย (อัดเสียงพ่อแม่ เกมจะใช้แทนเสียงคอม)", THAI_LINES.map(t=>["th:"+t, t])]);
   return groups;
 }
 let mediaRec=null, recKey=null;
@@ -1240,9 +1363,9 @@ function renderRec(){
     const h=document.createElement("div"); h.className="rechead"; h.textContent=title; box.appendChild(h);
     items.forEach(([key,th])=>{
       const row=document.createElement("div"); row.className="recrow";
-      row.innerHTML=`<span class="u">${key}</span><span class="t">${th}</span><span class="has">${REC[key]?"✓ อัดแล้ว":""}</span>`;
+      row.innerHTML=`<span class="u">${key.startsWith("th:")?"🗣️":key}</span><span class="t">${th}</span><span class="has">${REC[key]?"✓ อัดแล้ว":""}</span>`;
       const play=document.createElement("button"); play.textContent="▶";
-      play.onclick=()=> key.startsWith("-") ? playUnit(key, RIME_TTS[key.slice(1)]||key.slice(1), .7) : playUnit(key, VOWEL_TTS[key] || (ONSET[key]||PHON[key] ? null : key));
+      play.onclick=()=> key.startsWith("th:") ? sayTH(key.slice(3)) : key.startsWith("-") ? playUnit(key, RIME_TTS[key.slice(1)]||key.slice(1), .7) : playUnit(key, VOWEL_TTS[key] || (ONSET[key]||PHON[key] ? null : key));
       const rec=document.createElement("button"); rec.className="rec"+(recKey===key?" on":""); rec.textContent=recKey===key?"⏹ หยุด":"⏺ อัด";
       rec.onclick=()=>toggleRecord(key);
       row.append(play, rec);
@@ -1291,13 +1414,13 @@ function renderTut(){
 $("#micBtn").onclick=()=> S.listening ? stopListening() : listen();
 $("#hearBtn").onclick=()=>say(currentWord(),.8);
 $("#slowBtn").onclick=()=>sayStretched();
-$("#tapPlay").onclick=()=> S.L.mode==="flies" ? say(current().target,.7) : S.L.mode==="pics" ? say(current().target,.65) : playLetterPrompt();
+$("#tapPlay").onclick=()=>{ const m=curMode(); m==="flies" ? say(current().target,.7) : m==="pics" ? say(current().target,.65) : playLetterPrompt(); };
 $("#buildPlay").onclick=()=>say(currentWord(),.7);
 holdButton($("#passBtn"), 900, ()=>{ if(!S.locked) correct(); });
 $("#skipBtn").onclick=skipWord;
 holdButton($("#judgeYes"), 700, ()=>{ if(!S.locked) correct(); });
 holdButton($("#judgeNo"), 500, ()=>{ if(!S.locked) wrong([]); });
-$("#backBtn").onclick=()=>{ S.token++; stopListening(); if("speechSynthesis" in window) speechSynthesis.cancel(); S.locked=true; renderHome(); show("home"); };
+$("#backBtn").onclick=()=>{ S.token++; stopListening(); if("speechSynthesis" in window) speechSynthesis.cancel(); S.locked=true; renderHome(); show("home"); showChest(); };
 $("#againBtn").onclick=()=>startLevel(S.L, true);
 $("#nextBtn").onclick=()=>startLevel(ALL[ALL.indexOf(S.L)+1]);
 $("#homeBtn").onclick=()=>{ $("#winBox").classList.remove("show"); renderHome(); show("home"); };
@@ -1327,8 +1450,8 @@ $("#resetBtn").onclick=()=>{ if(confirm("ล้างดาว เหรีย�
   progress={}; wallet={coins:0,owned:[],hat:"",face:"",pond:[]}; stickers=new Set(); missed={}; soundMiss={}; trophies={}; daily={date:"",words:0,chest:false};
   ["hoppy3-progress","hoppy3-stickers","hoppy3-missed","hoppy3-soundmiss","hoppy3-trophies","hoppy3-daily"].forEach(k=>localStorage.removeItem(k));
   saveWallet(); renderParent(); } };
-window.addEventListener("resize",()=>{ if($("#play").classList.contains("active")){ placeFrog(false); if(S.L?.mode==="read") fitTiles($("#tiles")); } });
-document.addEventListener("keydown",e=>{ if(e.code==="Space" && e.target===document.body && $("#play").classList.contains("active") && S.L?.mode==="read" && !settings.noMic){ e.preventDefault(); $("#micBtn").click(); } });
+window.addEventListener("resize",()=>{ if($("#play").classList.contains("active")){ placeFrog(false); if(S.L && curMode()==="read") fitTiles($("#tiles")); } });
+document.addEventListener("keydown",e=>{ if(e.code==="Space" && e.target===document.body && $("#play").classList.contains("active") && S.L && curMode()==="read" && !settings.noMic){ e.preventDefault(); $("#micBtn").click(); } });
 
 if(!SR){ setNoMic(true); }
 else {
